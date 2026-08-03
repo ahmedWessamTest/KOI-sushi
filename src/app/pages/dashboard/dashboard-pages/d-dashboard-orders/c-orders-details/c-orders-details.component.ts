@@ -103,8 +103,8 @@ export class COrdersDetailsComponent {
     this.processCartDisplay();
     this.isHaveCombo = this.groupedCombos.length > 0;
 
-    const userPhone = this.order.order.user?.phone;
-    const addressPhone = this.order.order.user?.phone;
+    const userPhone = this.order?.order?.user?.phone;
+    const addressPhone = this.order?.order?.user?.phone;
 
     if (userPhone && addressPhone) {
       this.userPhones =
@@ -117,14 +117,17 @@ export class COrdersDetailsComponent {
     this.userPromoCode = [];
     this.userDetails = [];
     this.userAddress = [];
-    console.log(this.order.order.user);
 
-    this.userDetails.push(this.order.order.user);
-    this.userAddress.push(this.order.order.address);
-    if (this.order.order.promo_code) {
+    if (this.order?.order?.user) {
+      this.userDetails.push(this.order.order.user);
+    }
+    if (this.order?.order?.address) {
+      this.userAddress.push(this.order.order.address);
+    }
+    if (this.order?.order?.promo_code) {
       this.userPromoCode.push(this.order.order.promo_code);
     }
-    this.userOrders = this.order.order.items;
+    this.userOrders = this.order?.order?.items || [];
   }
 
   processComboGroups(): void {

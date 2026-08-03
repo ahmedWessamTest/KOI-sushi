@@ -79,17 +79,17 @@
 
       <ng-template pTemplate="body" let-location>
         <tr>
-          <td class="text-center">{{ location.id }}</td>
-          <td class="text-center">{{ location.governorate.title_en }}</td>
-          <td class="text-center">{{ location.title_en }}</td>
-          <td class="text-center">{{ location.title_ar }}</td>
-          <td class="text-center">{{ location.branch.title_en }}</td>
+          <td class="text-center">{{ location?.id }}</td>
+          <td class="text-center">{{ location?.governorate?.title_en ?? 'N/A' }}</td>
+          <td class="text-center">{{ location?.title_en }}</td>
+          <td class="text-center">{{ location?.title_ar }}</td>
+          <td class="text-center">{{ location?.branch?.title_en ?? 'N/A' }}</td>
           <td class="text-center">
-            {{ location.delivery_fee | currency: " EGP " }}
+            {{ location?.delivery_fee | currency: " EGP " }}
           </td>
           <td class="text-center">
             <p-inputSwitch
-              [ngModel]="location.status"
+              [ngModel]="location?.status"
               (onChange)="toggleSubLocationStatus(location)"
             ></p-inputSwitch>
           </td>
@@ -97,7 +97,7 @@
             <a
               [routerLink]="[
                 '/dashboard/sub-locations/sub-locations-edit',
-                location.id,
+                location?.id,
               ]"
               target="_blank"
               pButton

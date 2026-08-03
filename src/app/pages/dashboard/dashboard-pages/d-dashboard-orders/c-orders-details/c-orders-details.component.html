@@ -1,104 +1,84 @@
 @if (order) {
-  <div class="card">
-    <div class="flex justify-between items-center">
-      <h2 class="text-2xl font-semibold mb-4">
-        {{ order.order.user.name }}'s Order
-      </h2>
-      <div class="flex justify-end">
-        <button
-          icon="pi pi-angle-double-left"
-          pButton
-          label="Back"
-          class="p-button-text"
-          (click)="backToOrders()"
-        ></button>
-      </div>
+<div class="card">
+  <div class="flex justify-between items-center">
+    <h2 class="text-2xl font-semibold mb-4">
+      {{ order?.order?.user?.name ?? 'Customer' }}'s Order
+    </h2>
+    <div class="flex justify-end">
+      <button icon="pi pi-angle-double-left" pButton label="Back" class="p-button-text"
+        (click)="backToOrders()"></button>
     </div>
-    <!-- User Details -->
-    <p-card header="User Details" styleClass="shadow-lg border">
-      <p-table
-        [value]="userDetails"
-        [paginator]="false"
-        [rows]="5"
-        responsiveLayout="scroll"
-      >
-        <ng-template pTemplate="header">
-          <tr>
-            <th class="text-center">ID</th>
-            <th class="text-center">Name</th>
-            <th class="text-center">Phone</th>
-            <th class="text-center">Email</th>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-user>
-          <tr>
-            <td class="text-center">{{ user.id }}</td>
-            <td class="text-center">{{ user.name }}</td>
-            <td class="text-center">{{ user.phone }}</td>
-            <td class="text-center">
-              {{ user.email }}
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </p-card>
+  </div>
+  <!-- User Details -->
+  <p-card header="User Details" styleClass="shadow-lg border">
+    <p-table [value]="userDetails" [paginator]="false" [rows]="5" responsiveLayout="scroll">
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="text-center">ID</th>
+          <th class="text-center">Name</th>
+          <th class="text-center">Phone</th>
+          <th class="text-center">Email</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-user>
+        <tr>
+          <td class="text-center">{{ user?.id ?? 'N/A' }}</td>
+          <td class="text-center">{{ user?.name ?? 'N/A' }}</td>
+          <td class="text-center">{{ user?.phone ?? 'N/A' }}</td>
+          <td class="text-center">
+            {{ user?.email ?? 'N/A' }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
 
-    <!-- Order Details -->
-    <p-card header="Order Details" styleClass="shadow-lg border">
-      <p-table
-        [value]="userDetails"
-        [paginator]="false"
-        [rows]="5"
-        responsiveLayout="scroll"
-      >
-        <ng-template pTemplate="header">
-          <tr>
-            <th class="text-center">ID</th>
-            <th class="text-center">Date</th>
-            <th class="text-center">Time</th>
-            <th class="text-center">Status</th>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-user>
-          <tr>
-            <td class="text-center">{{ order.order.id }}</td>
-            <td class="text-center">
-              {{ order.order.created_at | date: "dd/MM/yyyy" }}
-            </td>
-            <td class="text-center">
-              {{ order.order.created_at | date: "hh:mm a" }}
-            </td>
-            <td [ngClass]="getStatusClass(order.order.status)">
-              <div class="mt-3">
-                <p-dropdown
-                  [filter]="true"
-                  [options]="getAvailableStatusOptions(order.order.status)"
-                  [(ngModel)]="order.order.status"
-                  (onChange)="updateOrderStatus(order.order, true)"
-                  placeholder="Update Status"
-                  optionLabel="label"
-                  optionValue="value"
-                >
-                  <!-- ✅ Selected item template (fixes missing icon when selecting) -->
-                  <ng-template pTemplate="selectedItem" let-selected>
-                    <i [class]="selected.icon" class="mr-2"></i>
-                    {{ selected.label }}
-                  </ng-template>
+  <!-- Order Details -->
+  <p-card header="Order Details" styleClass="shadow-lg border">
+    <p-table [value]="userDetails" [paginator]="false" [rows]="5" responsiveLayout="scroll">
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="text-center">ID</th>
+          <th class="text-center">Date</th>
+          <th class="text-center">Time</th>
+          <th class="text-center">Status</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-user>
+        <tr>
+          <td class="text-center">{{ order?.order?.id ?? 'N/A' }}</td>
+          <td class="text-center">
+            {{ (order?.order?.created_at | date: "dd/MM/yyyy") ?? 'N/A' }}
+          </td>
+          <td class="text-center">
+            {{ (order?.order?.created_at | date: "hh:mm a") ?? 'N/A' }}
+          </td>
+          <td [ngClass]="getStatusClass(order.order.status)">
+            <div class="mt-3">
+              <p-dropdown [filter]="true" [options]="getAvailableStatusOptions(order.order.status)"
+                [(ngModel)]="order.order.status" (onChange)="updateOrderStatus(order.order, true)"
+                placeholder="Update Status" optionLabel="label" optionValue="value">
+                <!-- ✅ Selected item template (fixes missing icon when selecting) -->
+                <ng-template pTemplate="selectedItem" let-selected>
+                  <i [class]="selected.icon" class="mr-2"></i>
+                  {{ selected?.label ?? 'N/A' }}
+                </ng-template>
 
-                  <!-- ✅ Dropdown item template (fixes missing icon inside dropdown list) -->
-                  <ng-template pTemplate="item" let-option>
-                    <i [class]="option.icon" class="mr-2"></i>
-                    {{ option.label }}
-                  </ng-template>
-                </p-dropdown>
-              </div>
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </p-card>
+                <!-- ✅ Dropdown item template (fixes missing icon inside dropdown list) -->
+                <ng-template pTemplate="item" let-option>
+                  <i [class]="option?.icon" class="mr-2"></i>
+                  {{ option?.label ?? 'N/A' }}
+                </ng-template>
+              </p-dropdown>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
 
-    <!-- Address Details -->
+  <!-- Address Details -->
+  @if (order?.order?.address) {
     <p-card header="Address Details" styleClass="shadow-lg border">
       <p-table
         [value]="userAddress"
@@ -117,505 +97,506 @@
         <ng-template pTemplate="body" let-user>
           <tr>
             <td class="text-center">
-              {{ order.order.address.region.governorate.title_en }}
+              {{ order?.order?.address?.region?.governorate?.title_en ?? 'N/A' }}
             </td>
             <td
-              [title]="order.order.address.region.title_en"
+              [title]="order?.order?.address?.region?.title_en ?? 'N/A'"
               class="text-center text-wrap word-break"
             >
-              {{ order.order.address.region.title_en }}
+              {{ order?.order?.address?.region?.title_en ?? 'N/A' }}
             </td>
             <td
-              [title]="order.order.address.address"
+              [title]="order?.order?.address?.address ?? 'N/A'"
               class="text-center text-wrap word-break"
             >
-              {{ order.order.address.address }}
+              {{ order?.order?.address?.address ?? 'N/A' }}
             </td>
           </tr>
         </ng-template>
       </p-table>
     </p-card>
-    <!-- Address Note -->
-    @if (order.order.address.note) {
-      <p-card header="Address Note" styleClass="shadow-lg border">
-        <p-table [value]="[order.order]" responsiveLayout="scroll">
-          <ng-template pTemplate="header">
-            <tr>
-              <th class="text-center">Address Note</th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-order>
-            <tr>
-              <td class="text-center text-wrap">{{ order.address.note }}</td>
-            </tr>
-          </ng-template>
-        </p-table>
-      </p-card>
-    }
-    <!-- Promo Details -->
-    @if (order.order.promo_code) {
-      <p-card header="Promo Code" styleClass="shadow-lg border">
-        <p-table
-          [value]="userPromoCode"
-          [paginator]="false"
-          [rows]="5"
-          responsiveLayout="scroll"
-        >
-          <ng-template pTemplate="header" let-code>
-            <tr>
-              <th class="text-center">ID</th>
-              <th class="text-center">Code</th>
-              <th class="text-center">Code Value</th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-code>
-            <tr>
-              <td class="text-center">{{ code.id }}</td>
-              <td class="text-center">{{ code.code }}</td>
-              <td class="text-center">
-                {{
-                  code.type === "percentage"
-                    ? (convertStringToNumber(code.value) / 100 | percent)
-                    : (code.value | currency: " EGP ")
-                }}
-              </td>
-            </tr>
-          </ng-template>
-        </p-table>
-      </p-card>
-    }
-    @if (order.order.voucher) {
-      <p-card header="Voucher" styleClass="shadow-lg border">
-        <p-table [value]="[order.order.voucher]" [paginator]="false" [rows]="5">
-          <ng-template pTemplate="header">
-            <tr>
-              <th class="text-center">ID</th>
-              <th class="text-center">Voucher</th>
-              <th class="text-center">Voucher Value</th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-voucher>
-            <tr>
-              <td class="text-center">{{ voucher.id }}</td>
-              <td class="text-center">{{ voucher.title_en }}</td>
-              <td class="text-center">
-                {{
-                  voucher.type === "percentage"
-                    ? (convertStringToNumber(voucher.value) / 100 | percent)
-                    : (voucher.value | currency: " EGP ")
-                }}
-              </td>
-            </tr>
-          </ng-template>
-        </p-table>
-      </p-card>
-    }
-    @if (isHaveCombo) {
-      <p-card header="Combo Details" styleClass="shadow-lg border">
-        <p-table [value]="groupedCombos" responsiveLayout="scroll">
-          <ng-template pTemplate="header">
-            <tr>
-              <th class="text-center">Combo Name</th>
-              <th class="text-center">Offer</th>
-              <th class="text-center">Included Items</th>
-              <th class="text-center">Pieces</th>
-              <th class="text-center">Combo Price</th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-combo>
-            <tr>
-              <td class="text-center font-semibold">
-                {{ combo.title_en }}
-              </td>
-              <td class="text-center">
-                <span class="text-sm text-gray-600">{{ combo.offer_title || '-' }}</span>
-              </td>
-              <td class="text-center">
-                <div class="flex flex-wrap items-center justify-center gap-1">
-                  @for (item of combo.items; track $index) {
-                    <span class="inline-block text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded border">
-                      {{ item.product_name }} {{ item.option_name ? '(' + item.option_name + ')' : '' }}
-                    </span>
-                  }
-                </div>
-              </td>
-              <td class="text-center">
-                {{ combo.pieces }}
-              </td>
-              <td class="text-center font-bold">
-                {{ combo.price | currency: " EGP " }}
-              </td>
-            </tr>
-          </ng-template>
-        </p-table>
-      </p-card>
-    }
-
-    @if (order.order.note) {
-      <p-card header="Order Notes" styleClass="shadow-lg border">
-        <p-table [value]="[order.order]" responsiveLayout="scroll">
-          <ng-template pTemplate="header">
-            <tr>
-              <th class="text-center">Order Note</th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-order>
-            <tr>
-              <td class="text-center text-wrap">{{ order.note }}</td>
-            </tr>
-          </ng-template>
-        </p-table>
-      </p-card>
-    }
-    <p-card header="Cart Details" styleClass="shadow-lg border">
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left border-collapse">
-          <thead class="bg-gray-100 text-gray-700 uppercase text-xs">
-            <tr>
-              <th class="p-3 text-center">#</th>
-              <th class="p-3 text-center">Cart Item</th>
-              <th class="p-3 text-center">Quantity</th>
-              <th class="p-3 text-center">Category</th>
-              <th class="p-3 text-center">Product Option</th>
-              <th class="p-3 text-center">Price</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (group of cartDisplayGroups; track $index) {
-              @for (item of group.items; track item.id; let itemIdx = $index) {
-                <tr [ngClass]="group.isCombo ? 'bg-amber-50/50 border-b border-amber-100' : 'border-b'">
-                  <td class="p-3 text-center font-medium text-gray-500">
-                    {{ itemIdx + 1 }}
-                  </td>
-                  <td class="p-3 text-center font-semibold">
-                    <span>{{ item?.product?.title_en }}</span>
-                    @if (group.isCombo) {
-                      <span class="ml-2 text-xs font-normal text-amber-800 bg-amber-100 px-2 py-0.5 rounded border border-amber-200">
-                        Combo Item
-                      </span>
-                    }
-                  </td>
-                  <td class="p-3 text-center">{{ item?.quantity }}</td>
-                  <td class="p-3 text-center text-gray-600">{{ item?.product?.category?.title_en || '-' }}</td>
-                  <td class="p-3 text-center text-gray-600">{{ item?.product_option?.title_en || '-' }}</td>
-                  <td class="p-3 text-center font-medium">
-                    @if (group.isCombo && item.product_option?.price && convertStringToNumber(item.price) === 0) {
-                      <span class="text-xs text-gray-400 line-through mr-1">
-                        {{ convertStringToNumber(item.product_option.price) * item.quantity | currency: ' EGP ' }}
-                      </span>
-                      <span class="text-green-600 font-bold">Included</span>
-                    } @else {
-                      {{ convertStringToNumber(item.price) * item.quantity | currency: ' EGP ' }}
-                    }
-                  </td>
-                </tr>
-              }
-
-              @if (group.isCombo) {
-                <tr class="bg-amber-100/90 text-amber-950 font-semibold border-b-2 border-amber-300">
-                  <td colspan="4" class="p-3 text-left pl-6">
-                    <span class="flex items-center gap-2">
-                      <i class="pi pi-box text-amber-700 text-lg"></i>
-                      <span><strong>Combo:</strong> {{ group.combo_title }}</span>
-                      @if (group.offer_title) {
-                        <span class="bg-amber-200 text-amber-950 text-xs px-2 py-0.5 rounded border border-amber-400">
-                          {{ group.offer_title }}
-                        </span>
-                      }
-                      <span class="text-xs text-amber-800">({{ group.pieces }} Pieces)</span>
-                    </span>
-                  </td>
-                  <td class="p-3 text-right">
-                    @if (group.combo_savings && group.combo_savings > 0) {
-                      <span class="text-xs bg-green-600 text-white font-bold px-2 py-1 rounded shadow-sm">
-                        Saved: {{ group.combo_savings | currency: ' EGP ' }}
-                      </span>
-                    }
-                  </td>
-                  <td class="p-3 text-center text-base font-bold text-amber-950">
-                    {{ group.combo_price | currency: ' EGP ' }}
-                  </td>
-                </tr>
-              }
-            }
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Totals & Discounts Summary Section -->
-      <div class="mt-6 border-t pt-4">
-        <div class="flex flex-col gap-2 max-w-md ml-auto">
-          <div class="flex justify-between items-center text-sm py-1">
-            <span class="font-medium text-gray-600">Subtotal:</span>
-            <span class="font-bold text-gray-800">{{ order.order.sub_total_price | currency: ' EGP ' }}</span>
-          </div>
-
-          @if (totalComboSavings > 0) {
-            <div class="flex justify-between items-center text-sm bg-green-50 px-3 py-2 rounded-md border border-green-200">
-              <span class="font-semibold text-green-800 flex items-center gap-1.5">
-                <i class="pi pi-tag text-green-600"></i>
-                Combo Offers Discount / Savings:
-              </span>
-              <span class="font-bold text-green-700 text-base">
-                - {{ totalComboSavings | currency: ' EGP ' }}
-              </span>
-            </div>
-          }
-
-          <div class="flex justify-between items-center text-sm py-1">
-            <span class="font-medium text-gray-600">VAT ({{ convertStringToNumber(order.order.tax_percentage) }}%):</span>
-            <span class="font-bold text-gray-800">{{ order.order.tax | currency: ' EGP ' }}</span>
-          </div>
-
-          @if (order.order.loyalty_points_discount) {
-            <div class="flex justify-between items-center text-sm py-1">
-              <span class="font-medium text-gray-600">Loyalty Points:</span>
-              <span class="font-bold text-purple-700">- {{ order.order.loyalty_points_discount | currency: ' EGP ' }}</span>
-            </div>
-          }
-
-          @if (convertStringToNumber(order.order.happy_hours_discount) > 0) {
-            <div class="flex justify-between items-center text-sm py-1">
-              <span class="font-medium text-gray-600">Happy Hours Discount:</span>
-              <span class="font-bold text-blue-700">- {{ convertStringToNumber(order.order.happy_hours_discount) | currency: ' EGP ' }}</span>
-            </div>
-          }
-
-          @if (order.order.delivery_fee) {
-            <div class="flex justify-between items-center text-sm py-1">
-              <span class="font-medium text-gray-600">Delivery Fee:</span>
-              <span class="font-bold text-red-600">{{ order.order.delivery_fee | currency: ' EGP ' }}</span>
-            </div>
-          }
-
-          <div class="flex justify-between items-center text-base py-2 border-t border-b border-gray-300 my-1 font-bold">
-            <span class="text-gray-900">Total Price:</span>
-            <span class="text-xl text-green-600">{{ order.order.total_price | currency: ' EGP ' }}</span>
-          </div>
-        </div>
-      </div>
+  }
+  <!-- Address Note -->
+  @if (order?.order?.address?.note) {
+    <p-card header="Address Note" styleClass="shadow-lg border">
+      <p-table [value]="[order.order]" responsiveLayout="scroll">
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="text-center">Address Note</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-ord>
+          <tr>
+            <td class="text-center text-wrap">{{ ord?.address?.note }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
     </p-card>
-  </div>
+  }
+  <!-- Promo Details -->
+  @if (order?.order?.promo_code) {
+  <p-card header="Promo Code" styleClass="shadow-lg border">
+    <p-table [value]="userPromoCode" [paginator]="false" [rows]="5" responsiveLayout="scroll">
+      <ng-template pTemplate="header" let-code>
+        <tr>
+          <th class="text-center">ID</th>
+          <th class="text-center">Code</th>
+          <th class="text-center">Code Value</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-code>
+        <tr>
+          <td class="text-center">{{ code?.id ?? 'N/A' }}</td>
+          <td class="text-center">{{ code?.code ?? 'N/A' }}</td>
+          <td class="text-center">
+            {{
+            code?.type === "percentage"
+            ? (convertStringToNumber(code?.value) / 100 | percent)
+            : (code.value | currency: " EGP ")
+            }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+  }
+  @if (order?.order?.voucher) {
+  <p-card header="Voucher" styleClass="shadow-lg border">
+    <p-table [value]="[order.order.voucher]" [paginator]="false" [rows]="5">
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="text-center">ID</th>
+          <th class="text-center">Voucher</th>
+          <th class="text-center">Voucher Value</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-voucher>
+        <tr>
+          <td class="text-center">{{ voucher?.id }}</td>
+          <td class="text-center">{{ voucher?.title_en }}</td>
+          <td class="text-center">
+            {{
+            voucher?.type === "percentage"
+            ? (convertStringToNumber(voucher?.value) / 100 | percent)
+            : (voucher.value | currency: " EGP ")
+            }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+  }
+  @if (isHaveCombo) {
+  <p-card header="Combo Details" styleClass="shadow-lg border">
+    <p-table [value]="groupedCombos" responsiveLayout="scroll">
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="text-center">Combo Name</th>
+          <th class="text-center">Offer</th>
+          <th class="text-center">Included Items</th>
+          <th class="text-center">Pieces</th>
+          <th class="text-center">Combo Price</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-combo>
+        <tr>
+          <td class="text-center font-semibold">
+            {{ combo?.title_en ?? 'N/A' }}
+          </td>
+          <td class="text-center">
+            <span class="text-sm text-gray-600">{{ combo?.offer_title ?? 'N/A' }}</span>
+          </td>
+          <td class="text-center">
+            <div class="flex flex-wrap items-center justify-center gap-1">
+              @for (item of combo.items; track $index) {
+              <span class="inline-block text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded border">
+                {{ item?.product_name ?? 'N/A' }} {{ item?.option_name ? '(' + item.option_name + ')' : '' }}
+              </span>
+              }
+            </div>
+          </td>
+          <td class="text-center">
+            {{ combo?.pieces ?? 'N/A' }}
+          </td>
+          <td class="text-center font-bold">
+            {{ (combo?.price | currency: " EGP ") ?? 'N/A' }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+  }
 
-  <!-- Print Button -->
-  <button
-    pButton
-    label="Print Receipt"
-    icon="pi pi-print"
-    class="p-button-outlined"
-    (click)="printOrderReceipt()"
-  ></button>
-
-  <!-- Order Receipt -->
-  <p-card>
-    <div id="receipt-section">
-      <h2 class="text-center">Order Receipt</h2>
-      <p><strong>Order ID:</strong> {{ order.order.id }}</p>
-      <p><strong>Customer Name:</strong> {{ order.order.user.name }}</p>
-      <p>
-        <strong>Date:</strong> {{ order.order.created_at | date: "dd/MM/yyyy" }}
-      </p>
-      <p><strong>Full Address:</strong> {{ order.order.address.address }}</p>
-      <p><strong>Address Note:</strong> {{ order.order.address.note }}</p>
-      <p>
-        <strong>sub Address:</strong> {{ order.order.address.region.title_en }}
-      </p>
-      <p>
-        <strong>City:</strong>
-        {{ order.order.address.region.governorate.title_en }}
-      </p>
-      <p><strong>Address Type:</strong> {{ order.order.address.type }}</p>
-      @if (order.order.note) {
-        <p><strong>Order Note:</strong> {{ order.order.note }}</p>
-      }
-      @if (order.order.user.phone) {
-        <p><strong>phone number:</strong> {{ order.order.user.phone }}</p>
-      }
-
-      <p><strong>Status:</strong> {{ order.order.status }}</p>
-
-      <table class="w-full border-collapse border my-3 text-sm">
-        <thead>
-          <tr class="bg-gray-100">
-            <th class="border p-2 text-left">Item</th>
-            <th class="border p-2 text-center">Qty</th>
-            <th class="border p-2 text-center">Option</th>
-            <th class="border p-2 text-right">Price</th>
+  @if (order?.order?.note) {
+  <p-card header="Order Notes" styleClass="shadow-lg border">
+    <p-table [value]="[order?.order]" responsiveLayout="scroll">
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="text-center">Order Note</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-order>
+        <tr>
+          <td class="text-center text-wrap">{{ order.note }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+  }
+  <p-card header="Cart Details" styleClass="shadow-lg border">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left border-collapse">
+        <thead class="bg-gray-100 text-gray-700 uppercase text-xs">
+          <tr>
+            <th class="p-3 text-center">#</th>
+            <th class="p-3 text-center">Cart Item</th>
+            <th class="p-3 text-center">Quantity</th>
+            <th class="p-3 text-center">Category</th>
+            <th class="p-3 text-center">Product Option</th>
+            <th class="p-3 text-center">Price</th>
           </tr>
         </thead>
         <tbody>
           @for (group of cartDisplayGroups; track $index) {
-            @for (item of group.items; track item.id) {
-              <tr [ngClass]="group.isCombo ? 'bg-amber-50/60' : ''">
-                <td class="border p-2">
-                  {{ item?.product?.title_en }}
-                  @if (group.isCombo) {
-                    <span class="text-xs text-amber-700 font-medium"> (Combo Item)</span>
-                  }
-                </td>
-                <td class="border p-2 text-center">{{ item?.quantity }}</td>
-                <td class="border p-2 text-center text-xs text-gray-600">{{ item?.product_option?.title_en || '-' }}</td>
-                <td class="border p-2 text-right">
-                  @if (group.isCombo && item.product_option?.price && convertStringToNumber(item.price) === 0) {
-                    <span class="text-xs text-gray-400 line-through mr-1">
-                      {{ convertStringToNumber(item.product_option.price) * item.quantity | currency: ' EGP ' }}
-                    </span>
-                    <span class="text-green-600 text-xs font-semibold">Included</span>
-                  } @else {
-                    {{ convertStringToNumber(item.price) * item.quantity | currency: ' EGP ' }}
-                  }
-                </td>
-              </tr>
-            }
+          @for (item of group.items; track item.id; let itemIdx = $index) {
+          <tr [ngClass]="group.isCombo ? 'bg-amber-50/50 border-b border-amber-100' : 'border-b'">
+            <td class="p-3 text-center font-medium text-gray-500">
+              {{ itemIdx + 1 }}
+            </td>
+            <td class="p-3 text-center font-semibold">
+              <span>{{ item?.product?.title_en }}</span>
+              @if (group.isCombo) {
+              <span
+                class="ml-2 text-xs font-normal text-amber-800 bg-amber-100 px-2 py-0.5 rounded border border-amber-200">
+                Combo Item
+              </span>
+              }
+            </td>
+            <td class="p-3 text-center">{{ item?.quantity }}</td>
+            <td class="p-3 text-center text-gray-600">{{ item?.product?.category?.title_en || '-' }}</td>
+            <td class="p-3 text-center text-gray-600">{{ item?.product_option?.title_en || '-' }}</td>
+            <td class="p-3 text-center font-medium">
+              @if (group.isCombo && item.product_option?.price && convertStringToNumber(item.price) === 0) {
+              <span class="text-xs text-gray-400 line-through mr-1">
+                {{ convertStringToNumber(item.product_option.price) * item.quantity | currency: ' EGP ' }}
+              </span>
+              <span class="text-green-600 font-bold">Included</span>
+              } @else {
+              {{ convertStringToNumber(item.price) * item.quantity | currency: ' EGP ' }}
+              }
+            </td>
+          </tr>
+          }
 
-            @if (group.isCombo) {
-              <tr class="bg-amber-100/90 text-amber-950 font-semibold border-b-2 border-amber-300">
-                <td colspan="3" class="border p-2">
-                  <strong>Combo:</strong> {{ group.combo_title }}
-                  @if (group.offer_title) {
-                    <span class="text-xs font-normal">({{ group.offer_title }})</span>
-                  }
-                  <span class="text-xs text-amber-800"> - {{ group.pieces }} Pcs</span>
-                  @if (group.combo_savings && group.combo_savings > 0) {
-                    <span class="text-xs text-green-700 font-bold ml-2">(Saved: {{ group.combo_savings | currency: ' EGP ' }})</span>
-                  }
-                </td>
-                <td class="border p-2 text-right font-bold text-amber-950">
-                  {{ group.combo_price | currency: ' EGP ' }}
-                </td>
-              </tr>
-            }
+          @if (group.isCombo) {
+          <tr class="bg-amber-100/90 text-amber-950 font-semibold border-b-2 border-amber-300">
+            <td colspan="4" class="p-3 text-left pl-6">
+              <span class="flex items-center gap-2">
+                <i class="pi pi-box text-amber-700 text-lg"></i>
+                <span><strong>Combo:</strong> {{ group.combo_title }}</span>
+                @if (group.offer_title) {
+                <span class="bg-amber-200 text-amber-950 text-xs px-2 py-0.5 rounded border border-amber-400">
+                  {{ group.offer_title }}
+                </span>
+                }
+                <span class="text-xs text-amber-800">({{ group.pieces }} Pieces)</span>
+              </span>
+            </td>
+            <td class="p-3 text-right">
+              @if (group.combo_savings && group.combo_savings > 0) {
+              <span class="text-xs bg-green-600 text-white font-bold px-2 py-1 rounded shadow-sm">
+                Saved: {{ group.combo_savings | currency: ' EGP ' }}
+              </span>
+              }
+            </td>
+            <td class="p-3 text-center text-base font-bold text-amber-950">
+              {{ group.combo_price | currency: ' EGP ' }}
+            </td>
+          </tr>
+          }
           }
         </tbody>
       </table>
+    </div>
 
-      <div id="not-show-print" class="mt-4">
-        <!-- Subtotal -->
-        <p-card styleClass="mb-3">
-          <div class="flex justify-between items-center">
-            <div class="flex items-center gap-2">
-              <i class="pi pi-shopping-cart text-primary"></i>
-              <span class="font-bold">Subtotal</span>
-            </div>
-            <span class="font-bold text-primary">{{
-              order.order.sub_total_price | currency: " EGP "
-            }}</span>
-          </div>
-        </p-card>
+    <!-- Totals & Discounts Summary Section -->
+    <div class="mt-6 border-t pt-4">
+      <div class="flex flex-col gap-2 max-w-md ml-auto">
+        <div class="flex justify-between items-center text-sm py-1">
+          <span class="font-medium text-gray-600">Subtotal:</span>
+          <span class="font-bold text-gray-800">{{ order.order.sub_total_price | currency: ' EGP ' }}</span>
+        </div>
 
-        <!-- Combo Offers Discount -->
         @if (totalComboSavings > 0) {
-          <p-card styleClass="mb-3">
-            <div class="flex justify-between items-center">
-              <div class="flex items-center gap-2">
-                <i class="pi pi-tag text-green-600"></i>
-                <span class="font-bold text-green-800">Combo Offers Discount</span>
-              </div>
-              <span class="font-bold text-green-700">- {{ totalComboSavings | currency: ' EGP ' }}</span>
-            </div>
-          </p-card>
+        <div class="flex justify-between items-center text-sm bg-green-50 px-3 py-2 rounded-md border border-green-200">
+          <span class="font-semibold text-green-800 flex items-center gap-1.5">
+            <i class="pi pi-tag text-green-600"></i>
+            Combo Offers Discount / Savings:
+          </span>
+          <span class="font-bold text-green-700 text-base">
+            - {{ totalComboSavings | currency: ' EGP ' }}
+          </span>
+        </div>
         }
 
-        <!-- Happy Hours  -->
-        @if (convertStringToNumber(order.order.happy_hours_discount)) {
-          <p-card styleClass="mb-3">
-            <div class="flex justify-between items-center">
-              <div class="flex items-center gap-2">
-                <i class="pi pi-star text-pr text-pr"></i>
-                <span class="font-bold">Happy Hours</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="font-bold text-blue-500">{{
-                  convertStringToNumber(order.order.happy_hours_discount)
-                    | currency: " EGP "
-                }}</span>
-              </div>
-            </div>
-          </p-card>
-        }
-        <!-- Zi Points discount  -->
+        <div class="flex justify-between items-center text-sm py-1">
+          <span class="font-medium text-gray-600">VAT ({{ convertStringToNumber(order.order.tax_percentage) }}%):</span>
+          <span class="font-bold text-gray-800">{{ order.order.tax | currency: ' EGP ' }}</span>
+        </div>
+
         @if (order.order.loyalty_points_discount) {
-          <p-card styleClass="mb-3">
-            <div class="flex justify-between items-center">
-              <div class="flex items-center gap-2">
-                <i class="pi pi-trophy text-pr text-pr"></i>
-                <span class="font-bold">Loyalty Points</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="font-bold text-blue-500">{{
-                  order.order.loyalty_points_discount | currency: " EGP "
-                }}</span>
-              </div>
-            </div>
-          </p-card>
+        <div class="flex justify-between items-center text-sm py-1">
+          <span class="font-medium text-gray-600">Loyalty Points:</span>
+          <span class="font-bold text-purple-700">- {{ order.order.loyalty_points_discount | currency: ' EGP ' }}</span>
+        </div>
         }
 
-        <!-- VAT -->
-        <p-card styleClass="mb-3">
-          <div class="flex justify-between items-center">
-            <div class="flex items-center gap-2">
-              <i class="pi pi-chart-line text-orange-500"></i>
-              <span class="font-bold">VAT</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <p-badge
-                [value]="
-                  convertStringToNumber(order.order.tax_percentage) / 100
-                    | percent
-                "
-                severity="warning"
-              ></p-badge>
-              <span class="font-bold text-blue-500">{{
-                order.order.tax | currency: " EGP "
-              }}</span>
-            </div>
-          </div>
-        </p-card>
+        @if (convertStringToNumber(order.order.happy_hours_discount) > 0) {
+        <div class="flex justify-between items-center text-sm py-1">
+          <span class="font-medium text-gray-600">Happy Hours Discount:</span>
+          <span class="font-bold text-blue-700">- {{ convertStringToNumber(order.order.happy_hours_discount) | currency:
+            ' EGP ' }}</span>
+        </div>
+        }
 
-        <!-- Delivery -->
         @if (order.order.delivery_fee) {
-          <p-card styleClass="mb-3">
-            <div class="flex justify-between items-center">
-              <div class="flex items-center gap-2">
-                <i class="pi pi-truck text-green-500"></i>
-                <span class="font-bold">Delivery</span>
-              </div>
-              <span class="font-bold text-blue-500">{{
-                order.order.delivery_fee | currency: " EGP "
-              }}</span>
-            </div>
-          </p-card>
+        <div class="flex justify-between items-center text-sm py-1">
+          <span class="font-medium text-gray-600">Delivery Fee:</span>
+          <span class="font-bold text-red-600">{{ order.order.delivery_fee | currency: ' EGP ' }}</span>
+        </div>
         }
 
-        <!-- Promo Code -->
-        @if (order.order.promo_code_discount) {
-          <p-card styleClass="mb-3">
-            <div class="flex justify-between items-center">
-              <div class="flex items-center gap-2">
-                <i class="pi pi-ticket text-purple-500"></i>
-                <span class="font-bold">Promo Code</span>
-              </div>
-              <span class="font-bold text-red-500">{{
-                "-" + order.order.promo_code_discount | currency: " EGP "
-              }}</span>
-            </div>
-          </p-card>
-        }
-        <!-- Total -->
-        <p-card styleClass="bg-primary-50 border-primary">
-          <div class="flex justify-between items-center">
-            <div class="flex items-center gap-2">
-              <i class="pi pi-wallet text-primary"></i>
-              <span class="font-bold text-lg">Total</span>
-            </div>
-            <span class="font-bold text-lg text-primary">{{
-              order.order.total_price | currency: " EGP "
-            }}</span>
-          </div>
-        </p-card>
+        <div class="flex justify-between items-center text-base py-2 border-t border-b border-gray-300 my-1 font-bold">
+          <span class="text-gray-900">Total Price:</span>
+          <span class="text-xl text-green-600">{{ order.order.total_price | currency: ' EGP ' }}</span>
+        </div>
       </div>
     </div>
   </p-card>
+</div>
+
+<!-- Print Button -->
+<button pButton label="Print Receipt" icon="pi pi-print" class="p-button-outlined"
+  (click)="printOrderReceipt()"></button>
+
+<!-- Order Receipt -->
+<p-card>
+  <div id="receipt-section">
+    <h2 class="text-center">Order Receipt</h2>
+    <p><strong>Order ID:</strong> {{ order?.order?.id }}</p>
+    <p><strong>Customer Name:</strong> {{ order?.order?.user?.name ?? 'N/A' }}</p>
+    <p>
+      <strong>Date:</strong> {{ order?.order?.created_at | date: "dd/MM/yyyy" }}
+    </p>
+    @if (order?.order?.address?.address) {
+      <p><strong>Full Address:</strong> {{ order.order.address.address }}</p>
+    }
+    @if (order?.order?.address?.note) {
+      <p><strong>Address Note:</strong> {{ order.order.address.note }}</p>
+    }
+    @if (order?.order?.address?.region?.title_en) {
+      <p>
+        <strong>sub Address:</strong> {{ order.order.address.region.title_en }}
+      </p>
+    }
+    @if (order?.order?.address?.region?.governorate?.title_en) {
+      <p>
+        <strong>City:</strong>
+        {{ order.order.address.region.governorate.title_en }}
+      </p>
+    }
+    @if (order?.order?.address?.type) {
+      <p><strong>Address Type:</strong> {{ order.order.address.type }}</p>
+    }
+    @if (order?.order?.note) {
+      <p><strong>Order Note:</strong> {{ order.order.note }}</p>
+    }
+    @if (order?.order?.user?.phone) {
+      <p><strong>phone number:</strong> {{ order.order.user.phone }}</p>
+    }
+
+    <p><strong>Status:</strong> {{ order?.order?.status }}</p>
+
+    <table class="w-full border-collapse border my-3 text-sm">
+      <thead>
+        <tr class="bg-gray-100">
+          <th class="border p-2 text-left">Item</th>
+          <th class="border p-2 text-center">Qty</th>
+          <th class="border p-2 text-center">Option</th>
+          <th class="border p-2 text-right">Price</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (group of cartDisplayGroups; track $index) {
+        @for (item of group.items; track item.id) {
+        <tr [ngClass]="group.isCombo ? 'bg-amber-50/60' : ''">
+          <td class="border p-2">
+            {{ item?.product?.title_en }}
+            @if (group.isCombo) {
+            <span class="text-xs text-amber-700 font-medium"> (Combo Item)</span>
+            }
+          </td>
+          <td class="border p-2 text-center">{{ item?.quantity }}</td>
+          <td class="border p-2 text-center text-xs text-gray-600">{{ item?.product_option?.title_en || '-' }}</td>
+          <td class="border p-2 text-right">
+            @if (group.isCombo && item.product_option?.price && convertStringToNumber(item.price) === 0) {
+            <span class="text-xs text-gray-400 line-through mr-1">
+              {{ convertStringToNumber(item.product_option.price) * item.quantity | currency: ' EGP ' }}
+            </span>
+            <span class="text-green-600 text-xs font-semibold">Included</span>
+            } @else {
+            {{ convertStringToNumber(item.price) * item.quantity | currency: ' EGP ' }}
+            }
+          </td>
+        </tr>
+        }
+
+        @if (group.isCombo) {
+        <tr class="bg-amber-100/90 text-amber-950 font-semibold border-b-2 border-amber-300">
+          <td colspan="3" class="border p-2">
+            <strong>Combo:</strong> {{ group.combo_title }}
+            @if (group.offer_title) {
+            <span class="text-xs font-normal">({{ group.offer_title }})</span>
+            }
+            <span class="text-xs text-amber-800"> - {{ group.pieces }} Pcs</span>
+            @if (group.combo_savings && group.combo_savings > 0) {
+            <span class="text-xs text-green-700 font-bold ml-2">(Saved: {{ group.combo_savings | currency: ' EGP '
+              }})</span>
+            }
+          </td>
+          <td class="border p-2 text-right font-bold text-amber-950">
+            {{ group.combo_price | currency: ' EGP ' }}
+          </td>
+        </tr>
+        }
+        }
+      </tbody>
+    </table>
+
+    <div id="not-show-print" class="mt-4">
+      <!-- Subtotal -->
+      <p-card styleClass="mb-3">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <i class="pi pi-shopping-cart text-primary"></i>
+            <span class="font-bold">Subtotal</span>
+          </div>
+          <span class="font-bold text-primary">{{
+            order.order.sub_total_price | currency: " EGP "
+            }}</span>
+        </div>
+      </p-card>
+
+      <!-- Combo Offers Discount -->
+      @if (totalComboSavings > 0) {
+      <p-card styleClass="mb-3">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <i class="pi pi-tag text-green-600"></i>
+            <span class="font-bold text-green-800">Combo Offers Discount</span>
+          </div>
+          <span class="font-bold text-green-700">- {{ totalComboSavings | currency: ' EGP ' }}</span>
+        </div>
+      </p-card>
+      }
+
+      <!-- Happy Hours  -->
+      @if (convertStringToNumber(order.order.happy_hours_discount)) {
+      <p-card styleClass="mb-3">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <i class="pi pi-star text-pr text-pr"></i>
+            <span class="font-bold">Happy Hours</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-blue-500">{{
+              convertStringToNumber(order.order.happy_hours_discount)
+              | currency: " EGP "
+              }}</span>
+          </div>
+        </div>
+      </p-card>
+      }
+      <!-- Zi Points discount  -->
+      @if (order.order.loyalty_points_discount) {
+      <p-card styleClass="mb-3">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <i class="pi pi-trophy text-pr text-pr"></i>
+            <span class="font-bold">Loyalty Points</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-blue-500">{{
+              order.order.loyalty_points_discount | currency: " EGP "
+              }}</span>
+          </div>
+        </div>
+      </p-card>
+      }
+
+      <!-- VAT -->
+      <p-card styleClass="mb-3">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <i class="pi pi-chart-line text-orange-500"></i>
+            <span class="font-bold">VAT</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <p-badge [value]="
+                  convertStringToNumber(order.order.tax_percentage) / 100
+                    | percent
+                " severity="warning"></p-badge>
+            <span class="font-bold text-blue-500">{{
+              order.order.tax | currency: " EGP "
+              }}</span>
+          </div>
+        </div>
+      </p-card>
+
+      <!-- Delivery -->
+      @if (order.order.delivery_fee) {
+      <p-card styleClass="mb-3">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <i class="pi pi-truck text-green-500"></i>
+            <span class="font-bold">Delivery</span>
+          </div>
+          <span class="font-bold text-blue-500">{{
+            order.order.delivery_fee | currency: " EGP "
+            }}</span>
+        </div>
+      </p-card>
+      }
+
+      <!-- Promo Code -->
+      @if (order.order.promo_code_discount) {
+      <p-card styleClass="mb-3">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <i class="pi pi-ticket text-purple-500"></i>
+            <span class="font-bold">Promo Code</span>
+          </div>
+          <span class="font-bold text-red-500">{{
+            "-" + order.order.promo_code_discount | currency: " EGP "
+            }}</span>
+        </div>
+      </p-card>
+      }
+      <!-- Total -->
+      <p-card styleClass="bg-primary-50 border-primary">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <i class="pi pi-wallet text-primary"></i>
+            <span class="font-bold text-lg">Total</span>
+          </div>
+          <span class="font-bold text-lg text-primary">{{
+            order.order.total_price | currency: " EGP "
+            }}</span>
+        </div>
+      </p-card>
+    </div>
+  </div>
+</p-card>
 } @else {
-  <app-loading-data-banner></app-loading-data-banner>
+<app-loading-data-banner></app-loading-data-banner>
 }

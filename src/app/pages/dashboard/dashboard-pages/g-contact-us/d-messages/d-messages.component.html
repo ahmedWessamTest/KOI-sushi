@@ -53,9 +53,9 @@
         <td class="text-center">{{ email.id }}</td>
         <td class="text-center">{{ email.name }}</td>
         <td class="text-center">
-          <span pTooltip="{{ email.message }}" [tooltipPosition]="'top'">
-            {{ email.message | slice : 0 : 20
-            }}{{ email.message.length > 20 ? "..." : "" }}
+          <span pTooltip="{{ email?.message }}" [tooltipPosition]="'top'">
+            {{ email?.message | slice : 0 : 20
+            }}{{ (email?.message?.length || 0) > 20 ? "..." : "" }}
           </span>
         </td>
         <td class="text-center">{{ email.created_at | date : "medium" }}</td>

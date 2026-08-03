@@ -27,21 +27,21 @@
       </div>
       <div class="flex flex-col">
         <label class="font-medium text-gray-600">City</label>
-        <p class="text-gray-900 font-semibold">{{ location.governorate.title_en }}</p>
+        <p class="text-gray-900 font-semibold">{{ location?.governorate?.title_en ?? 'N/A' }}</p>
       </div>
 
       <!-- English & Arabic Address -->
       <div class="flex flex-col">
         <label class="font-medium text-gray-600">Branch</label>
-        <p class="text-gray-900 font-semibold">{{ location.branch.title_en}}</p>
+        <p class="text-gray-900 font-semibold">{{ location?.branch?.title_en ?? 'N/A' }}</p>
       </div>
       
 
       <!-- Status -->
       <div class="flex flex-col">
         <label class="font-medium text-gray-600">Status</label>
-        <p-tag [severity]="location.status ? 'success' : 'danger'" class="w-fit">
-          {{ location.status ? "Active" : "Inactive" }}
+        <p-tag [severity]="location?.status ? 'success' : 'danger'" class="w-fit">
+          {{ location?.status ? "Active" : "Inactive" }}
         </p-tag>
       </div>
 
@@ -60,7 +60,7 @@
         pButton
         label="Edit Sub Location"
         class="p-button-primary btn-main px-3"
-        [routerLink]="['/dashboard/sub-locations/sub-locations-edit', location.id]"></button>
+        [routerLink]="['/dashboard/sub-locations/sub-locations-edit', location?.id]"></button>
     </div>
   </ng-template>
 </p-card>

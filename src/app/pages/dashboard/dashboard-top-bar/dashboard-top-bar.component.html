@@ -49,13 +49,13 @@
             <li *ngFor="let order of notifications" class="p-3 border-b">
               <a
                 (click)="toggleNotifications()"
-                [routerLink]="['/dashboard/orders/order-details', order.id]"
+                [routerLink]="['/dashboard/orders/order-details', order?.id]"
                 class="text-main font-medium"
-                >{{ order.user?.name }} placed an order.</a
+                >{{ order?.user?.name ?? 'Customer' }} placed an order.</a
               >
               <span class="text-main text-xs block text-gray-500"
-                >Order ID: {{ order.id }} | {{ order.created_at | date }} |
-                {{ order.created_at | date:'HH:MM a' }}</span
+                >Order ID: {{ order?.id }} | {{ order?.created_at | date }} |
+                {{ order?.created_at | date:'HH:mm a' }}</span
               >
             </li>
           </ul>
