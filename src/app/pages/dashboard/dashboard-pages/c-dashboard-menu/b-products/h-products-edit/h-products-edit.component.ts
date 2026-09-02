@@ -124,8 +124,6 @@ export class HProductsEditComponent {
     if (product.images && product.images.length > 0) {
       this.existingGalleryImages = product.images.map(image => ({ image: image.image, id: image.id, isNew: false }));
     }
-    console.log(product);
-
     this.submitForm.patchValue({
       main_image: product.main_image,
       price: product.price,
@@ -136,8 +134,6 @@ export class HProductsEditComponent {
       description_ar: product.description_ar,
       status: product.status
     });
-    console.log(this.submitForm.value);
-
   }
 
   saveForm() {
@@ -167,7 +163,6 @@ export class HProductsEditComponent {
     const extraImages = this.submitForm.get("images")?.value.filter((image: productImages) => {
       return !this.deletedImagesIds.includes(image.id)
     });
-    console.log(extraImages);
 
     this.deletedImagesIds.forEach(id => {
       fd.append('delete_images[]', id.toString());

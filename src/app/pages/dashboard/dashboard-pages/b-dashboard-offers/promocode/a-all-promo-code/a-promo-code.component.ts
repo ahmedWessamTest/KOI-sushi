@@ -60,9 +60,8 @@ export class AAllPromoCodeComponent {
   selectTypeOptions: ISelectOptions[] = [];
 
   onStatusFilterChange(value: string | null): void {
-    console.log(value);
-    
-    if(value !== null) {
+
+    if (value !== null) {
       this.selectedStatus = value;
     } else {
       this.selectedStatus = null;
@@ -71,7 +70,7 @@ export class AAllPromoCodeComponent {
   }
 
   onTypeFilterChange(value: string | null): void {
-    if(value !== null) {
+    if (value !== null) {
       this.selectedType = value;
     } else {
       this.selectedType = null
@@ -132,8 +131,6 @@ export class AAllPromoCodeComponent {
     this.promoCodeService.getAllPromoCodes().subscribe(
       (response) => {
         this.allPromoCode = response.promo_codes;
-        console.log(this.allPromoCode);
-        
         this.totalRecords = response.promo_codes.total;
         this.PromoCode = response.promo_codes.data.reverse();
         this.filteredPromoCode = [...this.PromoCode];
@@ -177,19 +174,17 @@ export class AAllPromoCodeComponent {
   // Toggle promocode
   togglePromoCodeStatus(promocode: Daum) {
     this.messageService.clear();
-    const updatedStatus = promocode.status;
+    const updatedStatus = !promocode.status;
     this.promoCodeService
       .enablePromoCode(promocode.id.toString())
       .subscribe(() => {
-        console.log(promocode);
-        
+
         promocode.status = updatedStatus;
         this.messageService.add({
           severity: 'success',
           summary: 'Updated',
-          detail: `Promo Code ${
-            updatedStatus ? 'Enabled' : 'Disabled'
-          } successfully`,
+          detail: `Promo Code ${updatedStatus ? 'Enabled' : 'Disabled'
+            } successfully`,
         });
       });
   }
@@ -200,7 +195,6 @@ export class AAllPromoCodeComponent {
 
   onPageChange(event: any) {
     this.rowsPerPage = event.rows;
-    console.log(event);
     this.currentPage = (event.first / event.rows) + 1
     this.loadPromoCode();
   }
@@ -209,7 +203,7 @@ export class AAllPromoCodeComponent {
     this.loading = true;
     this.ngxSpinnerService.show('actionsLoader');
     this.promoCodeService
-      .getAllPromoCodes(this.currentPage, this.rowsPerPage,this.selectedType,this.selectedStatus)
+      .getAllPromoCodes(this.currentPage, this.rowsPerPage, this.selectedType, this.selectedStatus)
       .subscribe(
         (response) => {
           this.ngxSpinnerService.hide('actionsLoader');

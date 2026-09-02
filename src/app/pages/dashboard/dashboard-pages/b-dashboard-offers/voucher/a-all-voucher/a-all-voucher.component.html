@@ -3,43 +3,22 @@
   <div class="flex justify-between items-center mb-3">
     <h2 class="text-2xl font-semibold">Vouchers Control</h2>
 
-    <p-button
-      routerLink="/dashboard/offers/vouchers/vouchers-add"
-      label="Add Voucher"
-      icon="pi pi-plus"
-      class="btn-main text-white"
-    ></p-button>
+    <p-button routerLink="/dashboard/offers/vouchers/vouchers-add" label="Add Voucher" icon="pi pi-plus"
+      class="btn-main text-white"></p-button>
   </div>
 
   <!-- Search Input -->
   <div class="mb-3 flex justify-content-end">
     <span class="p-input-icon-right">
       <i class="pi pi-search"></i>
-      <input
-        class="mb-0"
-        type="text"
-        pInputText
-        placeholder="Search"
-        (input)="onGlobalFilter(dt, $event)"
-      />
+      <input class="mb-0" type="text" pInputText placeholder="Search" (input)="onGlobalFilter(dt, $event)" />
     </span>
   </div>
 
-  <p-table
-    #dt
-    [paginator]="true"
-    [rows]="rowsPerPage"
-    [totalRecords]="totalRecords"
-    [rowsPerPageOptions]="getPagination()"
-    [showCurrentPageReport]="true"
-    [lazy]="true"
-    (onPage)="onPageChange($event)"
-    [value]="filteredVouchers"
-    [sortMode]="'single'"
-    (onSort)="onSort($event)"
-    [globalFilterFields]="['id', 'title_en', 'value', 'type', 'apply', 'use']"
-    responsiveLayout="scroll"
-  >
+  <p-table #dt [paginator]="true" [rows]="rowsPerPage" [totalRecords]="totalRecords"
+    [rowsPerPageOptions]="getPagination()" [showCurrentPageReport]="true" [lazy]="true" (onPage)="onPageChange($event)"
+    [value]="filteredVouchers" [sortMode]="'single'" (onSort)="onSort($event)"
+    [globalFilterFields]="['id', 'title_en', 'value', 'type', 'apply', 'use']" responsiveLayout="scroll">
     <ng-template pTemplate="header">
       <tr>
         <th class="text-center" pSortableColumn="id">
@@ -53,20 +32,10 @@
         </th>
         <th class="text-center">
           <!-- Type Dropdown Filter -->
-          <p-dropdown
-            #TypeDd
-            class="mx-auto"
-            styleClass="mx-auto"
-            [(ngModel)]="selectedType"
-            [options]="selectTypeOptions"
-            optionValue="value"
-            (onChange)="onTypeFilterChange($event.value)"
-            (onClear)="onTypeFilterChange(null)"
-            placeholder="Type"
-            [showClear]="true"
-            [autoZIndex]="true"
-            [appendTo]="'body'"
-          ></p-dropdown>
+          <p-dropdown #TypeDd class="mx-auto" styleClass="mx-auto" [(ngModel)]="selectedType"
+            [options]="selectTypeOptions" optionValue="value" (onChange)="onTypeFilterChange($event.value)"
+            (onClear)="onTypeFilterChange(null)" placeholder="Type" [showClear]="true" [autoZIndex]="true"
+            [appendTo]="'body'"></p-dropdown>
         </th>
         <th class="text-center" pSortableColumn="apply">
           Apply <p-sortIcon field="apply"></p-sortIcon>
@@ -76,20 +45,10 @@
         </th>
         <th class="text-center">
           <!-- Status Dropdown Filter -->
-          <p-dropdown
-            #StatusDd
-            class="mx-auto"
-            styleClass="mx-auto"
-            [(ngModel)]="selectedStatus"
-            [options]="selectStatusOptions"
-            optionValue="value"
-            (onChange)="onStatusFilterChange($event.value)"
-            (onClear)="onStatusFilterChange(null)"
-            placeholder="Status"
-            [showClear]="true"
-            [autoZIndex]="true"
-            [appendTo]="'body'"
-          ></p-dropdown>
+          <p-dropdown #StatusDd class="mx-auto" styleClass="mx-auto" [(ngModel)]="selectedStatus"
+            [options]="selectStatusOptions" optionValue="value" (onChange)="onStatusFilterChange($event.value)"
+            (onClear)="onStatusFilterChange(null)" placeholder="Status" [showClear]="true" [autoZIndex]="true"
+            [appendTo]="'body'"></p-dropdown>
         </th>
         <th class="text-center">Actions</th>
         <th class="text-center">View</th>
@@ -116,34 +75,22 @@
           'all') { Multi use } @else { Limited Use }
         </td>
         <td class="text-center">
-          <p-inputSwitch
-            [ngModel]="voucher.status"
-            (onChange)="toggleVoucherStatus(voucher)"
-          ></p-inputSwitch>
+          <p-inputSwitch [ngModel]="voucher.status ===1 || voucher.status === true"
+            (onChange)="toggleVoucherStatus(voucher)"></p-inputSwitch>
         </td>
         <td class="text-center">
-          <a
-            [routerLink]="[
+          <a [routerLink]="[
               '/dashboard/offers/vouchers/vouchers-edit',
               voucher.id
-            ]"
-            pButton
-            rel="noopener noreferrer"
-            class="p-button p-component text-black p-button-text"
-          >
+            ]" pButton rel="noopener noreferrer" class="p-button p-component text-black p-button-text">
             <span class="p-button-icon pi pi-pencil"></span>
           </a>
         </td>
         <td class="text-center">
-          <button
-            [routerLink]="[
+          <button [routerLink]="[
               '/dashboard/offers/vouchers/vouchers-details',
               voucher.id
-            ]"
-            pButton
-            label="View"
-            icon="pi pi-search"
-          ></button>
+            ]" pButton label="View" icon="pi pi-search"></button>
         </td>
       </tr>
     </ng-template>

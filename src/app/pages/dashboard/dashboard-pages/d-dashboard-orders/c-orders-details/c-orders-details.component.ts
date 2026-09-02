@@ -97,7 +97,6 @@ export class COrdersDetailsComponent {
   userPhones: string = '';
   fetchData(): void {
     this.order = this.activatedRoute.snapshot.data['orderDetails'];
-    console.log(this.order);
 
     this.processComboGroups();
     this.processCartDisplay();
@@ -493,7 +492,6 @@ export class COrdersDetailsComponent {
   getCounters() {
     const length = this.userOrders.length;
     this.counter = Array.from({ length }, (_, i) => i);
-    console.log(this.counter);
   }
 
   convertStringToNumber(value: string): number {

@@ -1,36 +1,25 @@
 <p-card class="p-4">
-  
+
 
   <ng-template pTemplate="content">
     <form [formGroup]="submitForm" class="grid md:grid-cols-1 gap-6">
       <!-- Image Upload Section -->
-       @if (isBaseImage) {
-    <div class="relative w-32 h-32 mb-2 border rounded-lg overflow-hidden group">
-      <img [src]="isBaseImage" class="w-full h-full object-cover">
-      <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-        <span class="text-white text-xs">Current Image</span>
+      @if (isBaseImage) {
+      <div class="relative w-32 h-32 mb-2 border rounded-lg overflow-hidden group">
+        <img [src]="isBaseImage" class="w-full h-full object-cover">
+        <div
+          class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+          <span class="text-white text-xs">Current Image</span>
+        </div>
       </div>
-    </div>
-  }
+      }
       <div>
         <div class="p-field">
           <label class="font-medium mb-1 block">Product Image</label>
-          <p-fileUpload
-            #fileUpload
-            name="main_image"
-            accept="image/*"
-            [auto]="true"
-            [maxFileSize]="2000000"
-            [chooseLabel]="'Choose Image'"
-            [uploadLabel]="'Upload'"
-            [styleClass]="'w-full'"
-            [cancelLabel]="'Cancel'"
-            (onRemove)="clearImage()"
-            [showUploadButton]="false"
-            [showCancelButton]="false"
-            [customUpload]="true"
-            (onSelect)="onFileSelect($event)"
-            [draggable]="true">
+          <p-fileUpload #fileUpload name="main_image" accept="image/*" [auto]="true" [maxFileSize]="2000000"
+            [chooseLabel]="'Choose Image'" [uploadLabel]="'Upload'" [styleClass]="'w-full'" [cancelLabel]="'Cancel'"
+            (onRemove)="clearImage()" [showUploadButton]="false" [showCancelButton]="false" [customUpload]="true"
+            (onSelect)="onFileSelect($event)" [draggable]="true">
             <ng-template pTemplate="content">
               <div
                 class="upload-area flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-main-500 transition">
@@ -49,72 +38,56 @@
           } -->
         </div>
       </div>
-     @if (existingGalleryImages.length > 0) {
-  <div class="flex flex-wrap gap-3 mb-4">
-    @for (img of existingGalleryImages; track img.id) {
-      <div class="relative w-32 h-32 border rounded-lg overflow-hidden group">
-        <img
-          [src]="img.image"
-          class="w-full h-full object-cover"
-        />
+      @if (existingGalleryImages.length > 0) {
+      <div class="flex flex-wrap gap-3 mb-4">
+        @for (img of existingGalleryImages; track img.id) {
+        <div class="relative w-32 h-32 border rounded-lg overflow-hidden group">
+          <img [src]="img.image" class="w-full h-full object-cover" />
 
-        <!-- overlay -->
-        <div
-          class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
+          <!-- overlay -->
+          <div
+            class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
 
-          <button
-            pButton
-            icon="pi pi-trash"
-            class="p-button-rounded p-button-danger p-button-sm"
-            (click)="removeExistingImage(img)">
-          </button>
+            <button pButton icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-sm"
+              (click)="removeExistingImage(img)">
+            </button>
+          </div>
         </div>
-      </div>
-    }
-  </div>
-}
-
-      <div class="p-field mt-4">
-  <label class="font-medium mb-1 block">Gallery Images (Multiple)</label>
-  <p-fileUpload
-    #multiFileUpload
-    class="multi-file"
-    name="images[]"
-    accept="image/*"
-    [multiple]="true" 
-    [auto]="true"
-    [chooseLabel]="'Add Gallery Images'"
-    (onSelect)="onMultipleFilesSelect($event)"
-    (onRemove)="onMultipleFilesSelect($event)"
-    [showUploadButton]="false"
-    [showCancelButton]="false"
-    previewWidth="0"
-    [draggable]="true">
-    
-    <ng-template pTemplate="content">
-      <div 
-        class="upload-area flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-blue-500 transition cursor-pointer"
-        (click)="multiFileUpload.choose()"> <i class="pi pi-images text-4xl text-gray-400"></i>
-        
-        @if (existingGalleryImages.length > 0) {
-          <p class="text-green-600 mt-2 font-medium">
-            {{ existingGalleryImages.length }} images selected
-          </p>
-          <p class="text-gray-400 text-sm">Click to add more or drag & drop</p>
-        } @else {
-          <p class="text-gray-500 mt-2">
-            Drag & drop gallery images or 
-            <span class="text-blue-500 font-bold">click here to browse</span>
-          </p>
         }
       </div>
-    </ng-template>
-</p-fileUpload>
-</div>
+      }
+
+      <div class="p-field mt-4">
+        <label class="font-medium mb-1 block">Gallery Images (Multiple)</label>
+        <p-fileUpload #multiFileUpload class="multi-file" name="images[]" accept="image/*" [multiple]="true"
+          [auto]="true" [chooseLabel]="'Add Gallery Images'" (onSelect)="onMultipleFilesSelect($event)"
+          (onRemove)="onMultipleFilesSelect($event)" [showUploadButton]="false" [showCancelButton]="false"
+          previewWidth="0" [draggable]="true">
+
+          <ng-template pTemplate="content">
+            <div
+              class="upload-area flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-blue-500 transition cursor-pointer"
+              (click)="multiFileUpload.choose()"> <i class="pi pi-images text-4xl text-gray-400"></i>
+
+              @if (existingGalleryImages.length > 0) {
+              <p class="text-green-600 mt-2 font-medium">
+                {{ existingGalleryImages.length }} images selected
+              </p>
+              <p class="text-gray-400 text-sm">Click to add more or drag & drop</p>
+              } @else {
+              <p class="text-gray-500 mt-2">
+                Drag & drop gallery images or
+                <span class="text-blue-500 font-bold">click here to browse</span>
+              </p>
+              }
+            </div>
+          </ng-template>
+        </p-fileUpload>
+      </div>
       <div class="col-span-1">
-      <label for="value" class="font-medium block mb-1">Price</label>
-      <input id="value" type="number" pInputText placeholder="Enter Prices" formControlName="price"
-        class="w-full" appOnlyNumber />
+        <label for="value" class="font-medium block mb-1">Price</label>
+        <input id="value" type="number" pInputText placeholder="Enter Prices" formControlName="price" class="w-full"
+          appOnlyNumber />
       </div>
       <div>
         <label class="font-medium mb-1 block">Product English Name</label>
@@ -138,14 +111,9 @@
 
       <div>
         <label class="font-medium mb-1 block">Category</label>
-        <p-dropdown
-          [filter]="true"
-          [placeholder]="'Choose Category'"
-          styleClass="w-full border border-black/25 rounded-[10px] px-3"
-          [options]="categories"
-          formControlName="category_id"
-          optionLabel="title_en"
-          optionValue="id" />
+        <p-dropdown [filter]="true" [placeholder]="'Choose Category'"
+          styleClass="w-full border border-black/25 rounded-[10px] px-3" [options]="categories"
+          formControlName="category_id" optionLabel="title_en" optionValue="id" />
         @if (submitForm.get('category_id')?.invalid && submitForm.get('category_id')?.touched) {
         <div class="p-error">
           <small>Category is required.</small>
@@ -165,9 +133,7 @@
 
       <div>
         <label class="font-medium mb-1 block">Product Arabic Description</label>
-        <ngx-jodit
-          dir="rtl"
-          [options]="{ language: 'ar', direction: 'rtl' }"
+        <ngx-jodit dir="rtl" [options]="{ language: 'ar', direction: 'rtl' }"
           formControlName="description_ar"></ngx-jodit>
         <!-- @if (submitForm.get('ar_ingredients')?.invalid && submitForm.get('ar_ingredients')?.touched) {
         <div class="p-error">
@@ -187,11 +153,7 @@
 
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-3 mt-4">
-      <button
-        icon="pi pi-times"
-        pButton
-        label="Cancel"
-        class="p-button-text"
+      <button icon="pi pi-times" pButton label="Cancel" class="p-button-text"
         routerLink="/dashboard/menu/products"></button>
       <button pButton label="Save" (click)="saveForm()" class="p-button-success btn-main px-3"></button>
     </div>

@@ -60,9 +60,7 @@ export class AAllVoucherComponent {
   selectTypeOptions: ISelectOptions[] = [];
 
   onStatusFilterChange(value: string | null): void {
-    console.log(value);
-    
-    if(value !== null) {
+    if (value !== null) {
       this.selectedStatus = value;
     } else {
       this.selectedStatus = null;
@@ -71,7 +69,7 @@ export class AAllVoucherComponent {
   }
 
   onTypeFilterChange(value: string | null): void {
-    if(value !== null) {
+    if (value !== null) {
       this.selectedType = value;
     } else {
       this.selectedType = null
@@ -183,9 +181,8 @@ export class AAllVoucherComponent {
       this.messageService.add({
         severity: 'success',
         summary: 'Updated',
-        detail: `Voucher ${
-          updatedStatus ? 'Enabled' : 'Disabled'
-        } successfully`,
+        detail: `Voucher ${updatedStatus ? 'Enabled' : 'Disabled'
+          } successfully`,
       });
     });
   }
@@ -205,7 +202,7 @@ export class AAllVoucherComponent {
     this.ngxSpinnerService.show('actionsLoader');
 
     this.voucherService
-      .getAllVouchers(this.currentPage, this.rowsPerPage,this.selectedType,this.selectedStatus)
+      .getAllVouchers(this.currentPage, this.rowsPerPage, this.selectedType, this.selectedStatus)
       .subscribe(
         (response) => {
           this.ngxSpinnerService.hide('actionsLoader');

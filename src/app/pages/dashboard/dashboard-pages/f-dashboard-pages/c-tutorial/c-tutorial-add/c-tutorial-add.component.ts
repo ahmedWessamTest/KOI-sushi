@@ -52,8 +52,6 @@ export class CTutorialAddComponent {
       this.submitForm.patchValue(tutorialPayload.data);
       this.tutorialId = tutorialPayload.data.id;
     }
-    console.log(tutorialPayload);
-    
   }
 
   saveForm() {
@@ -61,13 +59,13 @@ export class CTutorialAddComponent {
     this.ngxSpinnerService.show("actionsLoader");
     this.messageService.clear();
     const tutorialData: ITutorialAddBody = this.submitForm.value;
-      tutorialData.ar_Text = this.submitForm.get("ar_text")?.value;
-      if(this.tutorialId)
+    tutorialData.ar_Text = this.submitForm.get("ar_text")?.value;
+    if (this.tutorialId)
       this.categoriesService.updateTutorial(this.tutorialId, tutorialData).subscribe(() => {
         this.router.navigate(["/dashboard/pages/tutorial"]);
         this.messageService.add({ severity: "success", summary: "Updated", detail: "Tutorial updated successfully" });
         timer(200).subscribe(() => this.ngxSpinnerService.hide("actionsLoader"));
       });
-    
+
   }
 }

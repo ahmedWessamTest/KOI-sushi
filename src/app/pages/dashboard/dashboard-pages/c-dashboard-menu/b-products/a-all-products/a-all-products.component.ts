@@ -134,7 +134,6 @@ export class AAllProductsComponent {
         this.totalRecords = response.products.total;
         this.products = response.products.data;
         this.filteredProducts = [...this.products];
-        console.log(this.filteredProducts);
       },
       () => {
         this.messageService.add({
@@ -211,7 +210,6 @@ export class AAllProductsComponent {
           this.totalRecords = response.products.total;
           this.products = response.products.data;
           this.filteredProducts = [...this.products];
-          console.log(this.filteredProducts);
         },
         () => {
           this.messageService.add({

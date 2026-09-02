@@ -77,31 +77,29 @@ export class DSubLocationsAddComponent {
   }
 
   ngOnInit() {
-    const DATA = this.activatedRoute.snapshot.data["subLocations"] ;
+    const DATA = this.activatedRoute.snapshot.data["subLocations"];
     this.getGovernoratesData();
-      this.getBranches()
+    this.getBranches()
     if (DATA) {
       this.isEditing = true;
-        
-      this.patchFormValues(DATA.data)    
+
+      this.patchFormValues(DATA.data)
       // this.Branches = DATA.branches;
       // this.locations = DATA.locations;
       this.subLocationId = DATA.data.id.toString();
-    } 
+    }
   }
-patchFormValues(data:any) {
-  this.subLocationForm.patchValue({
-    title_en: data.title_en,
-    delivery_time: data.delivery_time,
+  patchFormValues(data: any) {
+    this.subLocationForm.patchValue({
+      title_en: data.title_en,
+      delivery_time: data.delivery_time,
       title_ar: data.title_ar,
       governorate_id: data.governorate.id,
       delivery_fee: data.delivery_fee,
       branch_id: data.branch_id,
       status: data.status,
-  });
-  console.log(this.subLocationForm.value);
-  
-}
+    });
+  }
   getGovernoratesData(): void {
     this.subLocationsService.getGoverorates().subscribe({
       next: (response) => {
@@ -109,13 +107,13 @@ patchFormValues(data:any) {
       },
     });
   }
-getBranches() {
-  this.branchesService.getAllBranches().subscribe({
+  getBranches() {
+    this.branchesService.getAllBranches().subscribe({
       next: (response) => {
         this.Branches = response.data;
       },
     });
-}
+  }
   saveSubLocation(): void {
     this.subLocationForm.markAllAsTouched();
     if (this.subLocationForm.invalid) return;

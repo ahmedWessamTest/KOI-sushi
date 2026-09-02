@@ -74,7 +74,6 @@ export class EProductsChoicesComponent {
   toggleProductStatus(option: Choice) {
     this.ngxSpinnerService.show('actionsLoader');
     this.messageService.clear();
-    console.log(option);
 
     const updatedStatus = option.status ? 0 : 1; // Toggle between 0 and 1
     this.productsService

@@ -72,8 +72,6 @@ export class AAboutUsComponent {
   onFileSelected(event: any) {
     const file = event.target.files[0];
     if (file) {
-      console.log(file);
-
       this.aboutImage = file;
     }
   }

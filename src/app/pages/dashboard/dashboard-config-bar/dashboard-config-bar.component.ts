@@ -18,9 +18,9 @@ import { DashboardMenuService } from "../../../core/services/core/dashboard-menu
 export class DashboardConfigBarComponent {
   @Input() minimal: boolean = false;
 
-  scales: number[] = [12, 13, 14, 15, 16];
+  scales: number[] = [12, 13, 14];
 
-  constructor(public layoutService: DashboardLayoutService, public menuService: DashboardMenuService) {}
+  constructor(public layoutService: DashboardLayoutService, public menuService: DashboardMenuService) { }
 
   get visible(): boolean {
     return this.layoutService.state.configSidebarVisible;

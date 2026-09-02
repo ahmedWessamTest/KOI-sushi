@@ -13,7 +13,7 @@ import { ISelectOptions } from '../../../../../../core/Interfaces/core/ISelectOp
 import { LoadingDataBannerComponent } from '../../../../../../shared/components/loading-data-banner/loading-data-banner.component';
 import { NoDataFoundBannerComponent } from '../../../../../../shared/components/no-data-found-banner/no-data-found-banner.component';
 import { HappyHoursService } from '../../../../../../core/services/c-happy-hours/happy-hours.service';
-import {  IHappyHour } from '../../../../../../core/Interfaces/c-happy-hours/ihappy-hours';
+import { IHappyHour } from '../../../../../../core/Interfaces/c-happy-hours/ihappy-hours';
 
 @Component({
   selector: 'app-a-all-categories',
@@ -51,11 +51,10 @@ export class AAllHappyHoursComponent {
   selectedStatus: string = '';
   selectOptions: ISelectOptions[] = [];
   onFilterChange(value: string): void {
-    console.log(value);
-    
+
     if (value) {
       this.filteredHappyHours = this.happyHoursData.filter((ele) => {
-        return value == '0'?!ele.status:ele.status;
+        return value == '0' ? !ele.status : ele.status;
       });
     } else {
       // Reset to original data if no category is selected
@@ -85,20 +84,21 @@ export class AAllHappyHoursComponent {
   fetchData() {
     this.loading = true;
     this.happyHoursService.getHappyHours().subscribe(
-      {next:(response) => {
-        console.log('response Happy hours', response);
-        this.happyHoursData = response.happy_hours;
-        this.filteredHappyHours = [...this.happyHoursData];
-        this.loading = false;
-      },
-      error:() => {
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to load Happy Hours',
-        });
-        this.loading = false;
-      }}
+      {
+        next: (response) => {
+          this.happyHoursData = response.happy_hours;
+          this.filteredHappyHours = [...this.happyHoursData];
+          this.loading = false;
+        },
+        error: () => {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to load Happy Hours',
+          });
+          this.loading = false;
+        }
+      }
     );
   }
 
@@ -106,67 +106,66 @@ export class AAllHappyHoursComponent {
   toggleCategoryStatus(happyHours: IHappyHour) {
     this.ngxSpinnerService.show('actionsLoader');
     this.messageService.clear();
-      this.happyHoursService
-        .toggleHappyHoursStatus(happyHours.id).pipe(
-          finalize(() => {
-        timer(200).subscribe(() =>
+    this.happyHoursService
+      .toggleHappyHoursStatus(happyHours.id).pipe(
+        finalize(() => {
+          timer(200).subscribe(() =>
             this.ngxSpinnerService.hide('actionsLoader')
           );
-      })
-    ).subscribe(
-          {
-            next:(response) => {
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Updated',
-            detail: `Happy Hours ${
-              response.happy_hour.status ? 'Enabled' : 'Disabled'
-            } successfully`,
-          });
-        },
-      error:()=>{
-        this.messageService.add({
-            severity: 'error',
-            summary: 'Updated',
-            detail: `something wrong when change Happy Hours status`,
-          });
-      }
-    }
+        })
+      ).subscribe(
+        {
+          next: (response) => {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Updated',
+              detail: `Happy Hours ${response.happy_hour.status ? 'Enabled' : 'Disabled'
+                } successfully`,
+            });
+          },
+          error: () => {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Updated',
+              detail: `something wrong when change Happy Hours status`,
+            });
+          }
+        }
       );
   }
 
   // Add local sorting method
   onSort(event: any) {
-  const field = event.field;
-  const order = event.order; // 1 = ASC, -1 = DESC
-  
-  this.filteredHappyHours = [...this.filteredHappyHours].sort((a:any, b:any) => {
-    // 2- Sort Time (convert string to real Date time comparison)
-    if (field === 'start_time' || field === 'end_time') {
-      const timeA = this.convertTimeToMinutes(a[field]);
-      const timeB = this.convertTimeToMinutes(b[field]);
-      return (timeA - timeB) * order;
-    }
+    const field = event.field;
+    const order = event.order; // 1 = ASC, -1 = DESC
 
-    // 3- Sort Discount Percentage (number sorting)
-    if (field === 'discount_percentage') {
-      return (a.discount_percentage - b.discount_percentage) * order;
-    }
+    this.filteredHappyHours = [...this.filteredHappyHours].sort((a: any, b: any) => {
+      // 2- Sort Time (convert string to real Date time comparison)
+      if (field === 'start_time' || field === 'end_time') {
+        const timeA = this.convertTimeToMinutes(a[field]);
+        const timeB = this.convertTimeToMinutes(b[field]);
+        return (timeA - timeB) * order;
+      }
 
-    // Default fallback sort (ID)
-    if (field === 'id') {
-      return (a.id - b.id) * order;
-    }
+      // 3- Sort Discount Percentage (number sorting)
+      if (field === 'discount_percentage') {
+        return (a.discount_percentage - b.discount_percentage) * order;
+      }
 
-    return 0;
-  });
-}
+      // Default fallback sort (ID)
+      if (field === 'id') {
+        return (a.id - b.id) * order;
+      }
 
-// Helper to convert "HH:mm" to minutes for correct time sorting
-convertTimeToMinutes(time: string): number {
-  const [hours, minutes] = time.split(':').map(Number);
-  return hours * 60 + minutes;
-}
+      return 0;
+    });
+  }
+
+  // Helper to convert "HH:mm" to minutes for correct time sorting
+  convertTimeToMinutes(time: string): number {
+    const [hours, minutes] = time.split(':').map(Number);
+    return hours * 60 + minutes;
+  }
 
 
   onGlobalFilter(dt: Table, event: any) {

@@ -40,7 +40,7 @@ import { DropdownModule } from "primeng/dropdown";
     FileUploadModule,
     CalendarModule,
     DropdownModule
-],
+  ],
   templateUrl: './b-branch-add.component.html',
   styleUrl: './b-branch-add.component.scss',
   providers: [MessageService],
@@ -49,7 +49,7 @@ export class BBranchAddComponent {
   branchForm: FormGroup;
 
   isEditing = false;
-  
+
   branchId: string | null = null;
   lightImageBase: string = '';
   private fb = inject(FormBuilder);
@@ -73,7 +73,7 @@ export class BBranchAddComponent {
         address_ar: ['', Validators.required],
         disable_en: ['', Validators.required],
         disable_ar: ['', Validators.required],
-        governorate_id:['',Validators.required],
+        governorate_id: ['', Validators.required],
         phone_primary: [
           '',
           [Validators.required, Validators.pattern(/^0?[0-9]{9,}$/)],
@@ -128,7 +128,7 @@ export class BBranchAddComponent {
     this.branchForm.patchValue({
       title_en: data.title_en,
       title_ar: data.title_ar,
-      governorate_id:data.governorate_id,
+      governorate_id: data.governorate_id,
       address_en: data.address_en,
       address_ar: data.address_ar,
       disable_en: data.disable_en,
@@ -164,10 +164,7 @@ export class BBranchAddComponent {
 
         const hours = String(date.getHours()).padStart(2, '0');
         const minutes = String(date.getMinutes()).padStart(2, '0');
-
         const time = `${hours}:${minutes}`;
-        console.log(time);
-
         branchData.append(key, time);
       } else if (key === 'status') {
         const statusValue = key ? '1' : '0';

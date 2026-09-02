@@ -108,21 +108,17 @@ export class AOrdersComponent implements OnInit {
   }
 
   loadOrders() {
-    this.ordersService.getAllOrders(this.currentPage,this.rowsPerPage,this.selectedRange.startDate,this.selectedRange.endDate).subscribe({
+    this.ordersService.getAllOrders(this.currentPage, this.rowsPerPage, this.selectedRange.startDate, this.selectedRange.endDate).subscribe({
       next: (data) => {
         this.allOrders = data
         this.filteredOrders = this.allOrders.orders.data
-        console.log(this.filteredOrders);
-        
+
         // Sort by order_date in descending order (latest first)
-        
+
 
         this.orders = [...this.filteredOrders];
-        console.log(this.orders);
-        
+
         this.totalRecords = this.allOrders.orders.total;
-        console.log(this.totalRecords);
-        
       },
       error: (err) => console.error('Failed to load orders', err),
     });
@@ -143,7 +139,6 @@ export class AOrdersComponent implements OnInit {
 
   onDateSelected(event: any) {
     this.selectedRange = event;
-    console.log(event);
     this.applyFilter();
   }
 
@@ -254,22 +249,22 @@ export class AOrdersComponent implements OnInit {
     }
   }
   getAvailableStatusOptions(currentStatus: string) {
-  const statusWithIcons = [
-    { label: 'Placed', value: 'requested', icon: 'pi pi-inbox text-yellow-500' },
-    { label: 'Preparing', value: 'preparing', icon: 'pi pi-check-circle text-blue-500' },
-    { label: 'On The Way', value: 'out_for_delivery', icon: 'pi pi-truck text-orange-500' },
-    { label: 'Delivered', value: 'delivered', icon: 'pi pi-box text-green-500' },
-  ];
+    const statusWithIcons = [
+      { label: 'Placed', value: 'requested', icon: 'pi pi-inbox text-yellow-500' },
+      { label: 'Preparing', value: 'preparing', icon: 'pi pi-check-circle text-blue-500' },
+      { label: 'On The Way', value: 'out_for_delivery', icon: 'pi pi-truck text-orange-500' },
+      { label: 'Delivered', value: 'delivered', icon: 'pi pi-box text-green-500' },
+    ];
 
-  const currentIndex = statusWithIcons.findIndex(
-    status => status.value === currentStatus
-  );
+    const currentIndex = statusWithIcons.findIndex(
+      status => status.value === currentStatus
+    );
 
-  return statusWithIcons.map((status, index) => ({
-    ...status,
-    disabled: index < currentIndex,
-  }));
-}
+    return statusWithIcons.map((status, index) => ({
+      ...status,
+      disabled: index < currentIndex,
+    }));
+  }
 
 
   getPagination(): number[] {
@@ -325,21 +320,20 @@ export class AOrdersComponent implements OnInit {
   }
   onPageChange(event: any) {
     this.rowsPerPage = event.rows;
-    console.log(event);
     this.currentPage = (event.first / event.rows) + 1
     this.loadOrders();
   }
-   onSort(event: any) {
+  onSort(event: any) {
     const { field, order } = event;
-    
+
     this.filteredOrders.sort((a: any, b: any) => {
       let valueA = a[field];
       let valueB = b[field];
-      if(field === 'user') {
+      if (field === 'user') {
         valueA = valueA?.name;
         valueB = valueB?.name;
       }
-      if(field === 'address') {
+      if (field === 'address') {
         valueA = valueA?.address;
         valueB = valueB?.address;
       }
@@ -361,7 +355,7 @@ export class AOrdersComponent implements OnInit {
         return (
           order.id.toString().includes(this.currentSearchTerm) ||
           order.user?.name.toLowerCase().includes(this.currentSearchTerm) ||
-          order.total_price.toString().includes(this.currentSearchTerm) 
+          order.total_price.toString().includes(this.currentSearchTerm)
         );
       });
     }
@@ -373,7 +367,6 @@ export class AOrdersComponent implements OnInit {
     this.currentSearchTerm = (
       event.target as HTMLInputElement
     ).value.toLowerCase();
-    console.log(this.currentSearchTerm);
     this.applyFilters()
     table.filterGlobal(this.currentSearchTerm, 'contains');
   }

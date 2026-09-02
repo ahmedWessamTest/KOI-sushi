@@ -43,7 +43,7 @@ export class GChoicesAddComponent {
   isEditing = false;
 
   productId: string = '';
-  optionId:string = ''
+  optionId: string = ''
   private fb = inject(FormBuilder);
 
   private productsService = inject(ProductsService);
@@ -79,21 +79,20 @@ export class GChoicesAddComponent {
       if (this.router.url.includes('edit')) {
         this.isEditing = true;
         this.piceDetails = JSON.parse(localStorage.getItem('choices')!);
-        console.log(localStorage.getItem('choices'));
         this.patchEditValues()
       }
       this.productId = this.activatedRoute.snapshot.data['products'].data.id;
     }
   }
-  patchEditValues():void {
+  patchEditValues(): void {
     const choiceData = JSON.parse(localStorage.getItem('choices')!);
     this.optionId = choiceData.id;
     choiceData.status = Number(choiceData.status)
     choiceData
     this.submitForm.patchValue(
-          choiceData
-        );
-  } 
+      choiceData
+    );
+  }
   setupFormListeners(): void {
     this.submitForm.get('type')?.valueChanges.subscribe((value) => {
       const quantityControl = this.submitForm.get('quantity');
@@ -103,8 +102,6 @@ export class GChoicesAddComponent {
         quantityControl?.clearValidators();
         quantityControl?.setValue(1);
       }
-      console.log(quantityControl?.value);
-      
     });
   }
   saveForm() {
@@ -114,7 +111,7 @@ export class GChoicesAddComponent {
     const optionData: any = this.submitForm.value;
     optionData.status = Boolean(optionData.status)
     if (this.isEditing) {
-      this.productsService.updateOption(this.productId,this.optionId, optionData).subscribe(() => {
+      this.productsService.updateOption(this.productId, this.optionId, optionData).subscribe(() => {
         this.router.navigate(["/dashboard/menu/products/products-choice/" + this.productId]);
         this.messageService.add({ severity: "success", summary: "Updated", detail: "Category updated successfully" });
         timer(200).subscribe(() => this.ngxSpinnerService.hide("actionsLoader"));
@@ -138,7 +135,7 @@ export class GChoicesAddComponent {
     }
   }
   isInvalid(controlName: string): boolean {
-  const control = this.submitForm.get(controlName);
-  return !!(control && control.invalid && (control.touched || control.dirty));
-}
+    const control = this.submitForm.get(controlName);
+    return !!(control && control.invalid && (control.touched || control.dirty));
+  }
 }

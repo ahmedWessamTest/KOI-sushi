@@ -207,8 +207,6 @@ export class BVoucherIdComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: (response: any) => {
-          console.log(response);
-
           // تحديث الـ Signal بالمنتجات الجديدة
           this.allProducts.set(response.products);
         },
@@ -269,8 +267,8 @@ export class BVoucherIdComponent implements OnInit, OnDestroy {
     // 1. معالجة التاريخ والبيانات الأساسية
     const expirationDate =
       formValue.expiration_date instanceof Date
-    ? this.formatDateLocal(formValue.expiration_date) // استخدم دالة مساعدة هنا
-    : formValue.expiration_date;
+        ? this.formatDateLocal(formValue.expiration_date) // استخدم دالة مساعدة هنا
+        : formValue.expiration_date;
 
     // 2. بناء الـ Payload الخاص بالتصنيفات والمنتجات
     const selectedProds = this.allProducts().filter((p) =>
@@ -383,11 +381,7 @@ export class BVoucherIdComponent implements OnInit, OnDestroy {
   }
   onSearchChange(event: Event): void {
     const target = event.target as HTMLInputElement;
-
     this.searchTerm = target.value.trim();
-
-    console.log(this.searchTerm);
-
     this.searchSubject.next(this.searchTerm);
   }
   ngOnDestroy(): void {
@@ -395,9 +389,9 @@ export class BVoucherIdComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
   private formatDateLocal(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0'); // الشهور تبدأ من 0
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0'); // الشهور تبدأ من 0
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
 }

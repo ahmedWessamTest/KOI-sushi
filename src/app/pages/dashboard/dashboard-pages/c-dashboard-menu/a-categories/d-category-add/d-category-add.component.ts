@@ -45,7 +45,7 @@ export class DCategoryAddComponent {
       title_en: ["", Validators.required],
       title_ar: ["", Validators.required],
       status: [1, Validators.required],
-      image:['']
+      image: ['']
     });
   }
 
@@ -53,48 +53,45 @@ export class DCategoryAddComponent {
     this.patchFormValue();
   }
   patchFormValue() {
-    const categoryData:ICategoryById = this.activatedRoute.snapshot.data["category"]
+    const categoryData: ICategoryById = this.activatedRoute.snapshot.data["category"]
     if (categoryData) {
-      this.isEditing = true;    
-      const patchesData:any =   structuredClone(categoryData.data);
+      this.isEditing = true;
+      const patchesData: any = structuredClone(categoryData.data);
       patchesData.status = Number(patchesData.status);
       patchesData.image = null;
       this.submitForm.patchValue(patchesData);
-      console.log(this.submitForm.value);
-      console.log(categoryData.data.image);
-      
-      if(categoryData.data.image) {
+      if (categoryData.data.image) {
         this.isBaseImage = categoryData.data.image;
       }
       this.categoryId = categoryData.data.id;
     }
   }
   clearImage(): void {
-    const categoryData:ICategoryById = this.activatedRoute.snapshot.data["category"];
-    if(categoryData.data.image) {
-        this.isBaseImage = categoryData.data.image;
-      }
+    const categoryData: ICategoryById = this.activatedRoute.snapshot.data["category"];
+    if (categoryData.data.image) {
+      this.isBaseImage = categoryData.data.image;
+    }
     this.submitForm.patchValue({ image: "" });
   }
   onFileSelect(event: any): void {
     this.isBaseImage = '';
     const files = event.files;
     if (files && files.length > 0) {
-      const file = files[0];      
+      const file = files[0];
       this.submitForm.patchValue({ image: file });
     }
   }
   private buildFormData(): FormData {
-  const formData = new FormData();
+    const formData = new FormData();
 
-  Object.entries(this.submitForm.value).forEach(([key, value]) => {
-    if (value !== null && value !== undefined) {
-      formData.append(key, value as any);
-    }
-  });
+    Object.entries(this.submitForm.value).forEach(([key, value]) => {
+      if (value !== null && value !== undefined) {
+        formData.append(key, value as any);
+      }
+    });
 
-  return formData;
-}
+    return formData;
+  }
 
   saveForm() {
     this.submitForm.markAllAsTouched();

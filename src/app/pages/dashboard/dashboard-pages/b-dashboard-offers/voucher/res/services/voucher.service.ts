@@ -19,9 +19,6 @@ export class VoucherService {
     selectedType?: string | null,
     selectedStatus?: string | null,
   ): Observable<IVouchers> {
-    console.log(selectedType);
-    console.log(selectedStatus);
-
     const requestBody: any = { page, limit };
     if (selectedType) requestBody.type = selectedType;
     if (selectedStatus !== null && selectedStatus !== undefined)

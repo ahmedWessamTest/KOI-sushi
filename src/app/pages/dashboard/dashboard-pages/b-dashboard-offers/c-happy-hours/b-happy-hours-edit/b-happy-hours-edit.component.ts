@@ -184,8 +184,8 @@ export class BHappyHoursEditAddComponent {
     const selectedProductsObjects =
       this.allProducts().length > 0
         ? this.allProducts().filter((p) =>
-            formValue.products_ids.includes(p.id),
-          )
+          formValue.products_ids.includes(p.id),
+        )
         : [];
     const categoriesPayload = formValue.categories_ids.map((catId: number) => {
       const excludedForThisCat = selectedProductsObjects
@@ -275,7 +275,6 @@ export class BHappyHoursEditAddComponent {
       )
       .subscribe({
         next: (response: any) => {
-          console.log(response);
 
           // تحديث الـ Signal بالمنتجات الجديدة
           this.allProducts.set(response.products);

@@ -1,5 +1,5 @@
 import { DOCUMENT, isPlatformBrowser } from "@angular/common";
-import { effect, Inject, Injectable, signal } from "@angular/core";
+import { effect, Inject, Injectable, PLATFORM_ID, signal } from "@angular/core";
 import { Subject } from "rxjs";
 export interface AppConfig {
   inputStyle: string;
@@ -48,7 +48,17 @@ export class DashboardLayoutService {
   configUpdate$ = this.configUpdate.asObservable();
   overlayOpen$ = this.overlayOpen.asObservable();
 
-  constructor(@Inject(DOCUMENT) private document: Document) {
+  constructor(@Inject(DOCUMENT) private document: Document, @Inject(PLATFORM_ID) private platformId: Object) {
+    
+    if (isPlatformBrowser(this.platformId)) {
+      const storedConfig = localStorage.getItem('app-layout-config');
+      if (storedConfig) {
+        try {
+          this._config = JSON.parse(storedConfig);
+          this.config.set(this._config);
+        } catch (e) {}
+      }
+    }
 
     effect(() => {
       const config = this.config();
@@ -57,6 +67,10 @@ export class DashboardLayoutService {
       }
       this.changeScale(config.scale);
       this.onConfigUpdate();
+      
+      if (isPlatformBrowser(this.platformId)) {
+        localStorage.setItem('app-layout-config', JSON.stringify(config));
+      }
     });
   }
 

@@ -7,9 +7,8 @@ import { ILogInResponse } from "../interfaces/ILoninResponse";
   providedIn: "root",
 })
 export class AuthService {
-  constructor(private http: HttpClient) {}
-  login(userData: {}) {    
+  constructor(private http: HttpClient) { }
+  login(userData: {}) {
     return this.http.post<ILogInResponse>(`${WEB_SITE_BASE_URL}auth/login`, userData);
   }
-
 }

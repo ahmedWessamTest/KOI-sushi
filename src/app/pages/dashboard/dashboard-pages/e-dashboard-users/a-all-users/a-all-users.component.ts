@@ -195,7 +195,6 @@ export class AAllUsersComponent {
           this.users = response.data.data;
           this.filteredUsers = [...this.users];
           this.totalRecords = response.data.total;
-          console.log(this.totalRecords);
         },
       });
   }
@@ -225,8 +224,6 @@ export class AAllUsersComponent {
 
       accept: () => {
         this.ngxSpinnerService.show('actionsLoader');
-        console.log(this.selectedUsers);
-
         const SelectedUsers = this.selectedUsers.map((user) => user.id);
         let data = { users: SelectedUsers, status: false };
         this.usersService.disableSelectedUsers(data).subscribe((response) => {
@@ -234,7 +231,7 @@ export class AAllUsersComponent {
           this.selectedUsers = [];
         });
       },
-      reject: () => {},
+      reject: () => { },
     });
   }
   enableSelectedUsers(): void {
@@ -256,7 +253,7 @@ export class AAllUsersComponent {
           this.selectedUsers = [];
         });
       },
-      reject: () => {},
+      reject: () => { },
     });
   }
   deactivateSelectedUsers(): void {
@@ -271,8 +268,6 @@ export class AAllUsersComponent {
 
       accept: () => {
         this.ngxSpinnerService.show('actionsLoader');
-        console.log(this.selectedUsers);
-
         const SelectedUsers = this.selectedUsers.map((user) => user.id);
         let data = { users: SelectedUsers, is_active: false };
         this.usersService
@@ -282,7 +277,7 @@ export class AAllUsersComponent {
             this.selectedUsers = [];
           });
       },
-      reject: () => {},
+      reject: () => { },
     });
   }
 
@@ -305,7 +300,7 @@ export class AAllUsersComponent {
           this.selectedUsers = [];
         });
       },
-      reject: () => {},
+      reject: () => { },
     });
   }
 }

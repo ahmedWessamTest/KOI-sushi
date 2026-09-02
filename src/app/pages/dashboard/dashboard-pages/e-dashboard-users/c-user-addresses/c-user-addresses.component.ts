@@ -28,8 +28,6 @@ export class CUserAddressesComponent {
 
   fetchData(): void {
     this.userAddresses = this.activatedRoute.snapshot.data["LocationsData"].data;
-    console.log(this.userAddresses);
-    
     this.userData = this.activatedRoute.snapshot.data["userData"];
     const LocationsData = this.activatedRoute.snapshot.data["LocationsData"];
     this.Locations = LocationsData.data;

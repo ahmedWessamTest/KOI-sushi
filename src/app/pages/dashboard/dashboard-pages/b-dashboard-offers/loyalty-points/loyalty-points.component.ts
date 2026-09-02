@@ -124,7 +124,6 @@ export class LoyaltyPointsComponent implements OnInit, OnDestroy {
       .get('categories_ids')
       ?.valueChanges.pipe(takeUntil(this.destroy$))
       .subscribe((selectedCatIds: number[]) => {
-        console.log(selectedCatIds);
 
         this.SelectedCategoriesIds.set(selectedCatIds);
 
@@ -202,7 +201,6 @@ export class LoyaltyPointsComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: (response: any) => {
-          console.log(response);
 
           // تحديث الـ Signal بالمنتجات الجديدة
           this.allProducts.set(response.products);
@@ -246,13 +244,12 @@ export class LoyaltyPointsComponent implements OnInit, OnDestroy {
 
     this.ngxSpinnerService.show('actionsLoader');
     const formValue = this.submitForm.value;
-    console.log(this.allProducts());
 
     const selectedProductsObjects =
       this.allProducts()?.length > 0
         ? this.allProducts().filter((p) =>
-            formValue.products_ids.includes(p.id),
-          )
+          formValue.products_ids.includes(p.id),
+        )
         : [];
 
     const categoriesPayload = formValue.categories_ids.map((catId: number) => {

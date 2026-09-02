@@ -5,46 +5,29 @@
 
   <ng-template pTemplate="content">
     <form [formGroup]="submitForm" class="grid md:grid-cols-2 gap-6">
-      
+
       <!-- Image AR Upload Section -->
       <div class="p-field flex flex-col gap-2">
         <label class="font-medium mb-1 block">Slider Image (Arabic)</label>
-        
-        @if (isEditing && submitForm.get('image_ar')?.value && getTypeOf(submitForm.get('image_ar')?.value) === 'string') {
-          <div class="relative w-32 h-32 border rounded-lg overflow-hidden group">
-            <img
-              [src]="submitForm.get('image_ar')?.value"
-              class="w-full h-full object-cover"
-            />
-            <!-- overlay -->
-            <div
-              class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
-              <button
-                pButton
-                icon="pi pi-trash"
-                class="p-button-rounded p-button-danger p-button-sm"
-                (click)="clearImage('image_ar')">
-              </button>
-            </div>
+
+        @if (isEditing && submitForm.get('image_ar')?.value && getTypeOf(submitForm.get('image_ar')?.value) ===
+        'string') {
+        <div class="relative w-32 h-32 border rounded-lg overflow-hidden group">
+          <img [src]="submitForm.get('image_ar')?.value" class="w-full h-full object-cover" />
+          <!-- overlay -->
+          <div
+            class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
+            <button pButton icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-sm"
+              (click)="clearImage('image_ar')">
+            </button>
           </div>
+        </div>
         }
 
-        <p-fileUpload
-          #fileUploadAr
-          name="image_ar"
-          accept="image/*"
-          [auto]="true"
-          [maxFileSize]="2000000"
-          [chooseLabel]="'Choose Image'"
-          [uploadLabel]="'Upload'"
-          [styleClass]="'w-full'"
-          [cancelLabel]="'Cancel'"
-          (onRemove)="clearImage('image_ar')"
-          [showUploadButton]="false"
-          [showCancelButton]="false"
-          [customUpload]="true"
-          (onSelect)="onFileSelect($event, 'image_ar')"
-          [draggable]="true">
+        <p-fileUpload #fileUploadAr name="image_ar" accept="image/*" [auto]="true" [maxFileSize]="2000000"
+          [chooseLabel]="'Choose Image'" [uploadLabel]="'Upload'" [styleClass]="'w-full'" [cancelLabel]="'Cancel'"
+          (onRemove)="clearImage('image_ar')" [showUploadButton]="false" [showCancelButton]="false"
+          [customUpload]="true" (onSelect)="onFileSelect($event, 'image_ar')" [draggable]="true">
           <ng-template pTemplate="content">
             <div
               class="upload-area flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-main-500 transition">
@@ -56,47 +39,35 @@
             </div>
           </ng-template>
         </p-fileUpload>
+        @if (submitForm.get('image_ar')?.invalid && submitForm.get('image_ar')?.touched) {
+        <div class="p-error">
+          <small>Arabic Image is required.</small>
+        </div>
+        }
       </div>
 
       <!-- Image EN Upload Section -->
       <div class="p-field flex flex-col gap-2">
         <label class="font-medium mb-1 block">Slider Image (English)</label>
 
-        @if (isEditing && submitForm.get('image_en')?.value && getTypeOf(submitForm.get('image_en')?.value) === 'string') {
-          <div class="relative w-32 h-32 border rounded-lg overflow-hidden group">
-            <img
-              [src]="submitForm.get('image_en')?.value"
-              class="w-full h-full object-cover"
-            />
-            <!-- overlay -->
-            <div
-              class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
-              <button
-                pButton
-                icon="pi pi-trash"
-                class="p-button-rounded p-button-danger p-button-sm"
-                (click)="clearImage('image_en')">
-              </button>
-            </div>
+        @if (isEditing && submitForm.get('image_en')?.value && getTypeOf(submitForm.get('image_en')?.value) ===
+        'string') {
+        <div class="relative w-32 h-32 border rounded-lg overflow-hidden group">
+          <img [src]="submitForm.get('image_en')?.value" class="w-full h-full object-cover" />
+          <!-- overlay -->
+          <div
+            class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
+            <button pButton icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-sm"
+              (click)="clearImage('image_en')">
+            </button>
           </div>
+        </div>
         }
 
-        <p-fileUpload
-          #fileUploadEn
-          name="image_en"
-          accept="image/*"
-          [auto]="true"
-          [maxFileSize]="2000000"
-          [chooseLabel]="'Choose Image'"
-          [uploadLabel]="'Upload'"
-          [styleClass]="'w-full'"
-          [cancelLabel]="'Cancel'"
-          (onRemove)="clearImage('image_en')"
-          [showUploadButton]="false"
-          [showCancelButton]="false"
-          [customUpload]="true"
-          (onSelect)="onFileSelect($event, 'image_en')"
-          [draggable]="true">
+        <p-fileUpload #fileUploadEn name="image_en" accept="image/*" [auto]="true" [maxFileSize]="2000000"
+          [chooseLabel]="'Choose Image'" [uploadLabel]="'Upload'" [styleClass]="'w-full'" [cancelLabel]="'Cancel'"
+          (onRemove)="clearImage('image_en')" [showUploadButton]="false" [showCancelButton]="false"
+          [customUpload]="true" (onSelect)="onFileSelect($event, 'image_en')" [draggable]="true">
           <ng-template pTemplate="content">
             <div
               class="upload-area flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-main-500 transition">
@@ -108,6 +79,12 @@
             </div>
           </ng-template>
         </p-fileUpload>
+
+        @if (submitForm.get('image_en')?.invalid && submitForm.get('image_en')?.touched) {
+        <div class="p-error">
+          <small>English Image is required.</small>
+        </div>
+        }
       </div>
 
       <div class="col-span-1 md:col-span-2 grid md:grid-cols-2 gap-6">
@@ -140,12 +117,7 @@
 
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-3 mt-4">
-      <button
-        icon="pi pi-times"
-        pButton
-        label="Cancel"
-        class="p-button-text"
-        routerLink="/dashboard/sliders"></button>
+      <button icon="pi pi-times" pButton label="Cancel" class="p-button-text" routerLink="/dashboard/sliders"></button>
       <button pButton label="Save" (click)="saveForm()" class="p-button-success btn-main px-3"></button>
     </div>
   </ng-template>

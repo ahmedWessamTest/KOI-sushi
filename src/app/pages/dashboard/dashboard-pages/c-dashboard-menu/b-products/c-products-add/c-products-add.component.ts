@@ -33,7 +33,7 @@ import { OnlyNumberDirective } from "../../../../../../only-number.directive";
     NgxJoditComponent,
     CommonModule,
     OnlyNumberDirective
-],
+  ],
   templateUrl: "./c-products-add.component.html",
   styleUrl: "./c-products-add.component.scss",
   providers: [MessageService],
@@ -43,8 +43,8 @@ export class CProductsAddComponent {
   @ViewChild('multiFileUpload') multiFileUploadComponent!: FileUpload;
   categories!: Category[];
   openGalleryBrowser() {
-  this.multiFileUploadComponent.choose();
-}
+    this.multiFileUploadComponent.choose();
+  }
   isEditing = false;
 
   productId: string | null = null;
@@ -67,7 +67,7 @@ export class CProductsAddComponent {
     this.submitForm = this.fb.group({
       main_image: [""],
       images: [[]],
-      price: ["", [Validators.required,Validators.min(0)]],
+      price: ["", [Validators.required, Validators.min(0)]],
       category_id: ["", [Validators.required]],
       title_en: ["", [Validators.required]],
       title_ar: ["", [Validators.required]],
@@ -80,8 +80,6 @@ export class CProductsAddComponent {
   ngOnInit() {
     this.initializeForm();
     this.categories = this.activatedRoute.snapshot.data["categories"].categories.data;
-    console.log(this.categories);
-    
     if (this.activatedRoute.snapshot.data["products"]) {
       this.isEditing = true;
       this.productId = this.activatedRoute.snapshot.data["products"].product.id;
@@ -128,11 +126,11 @@ export class CProductsAddComponent {
       fd.delete("main_image");
     }
     const extraImages = this.submitForm.get("images")?.value;
-  if (Array.isArray(extraImages)) {
-    extraImages.forEach((file: File) => {
-      fd.append("images[]", file); // نستخدم images[] ليفهم السيرفر أنها مصفوفة
-    });
-  }
+    if (Array.isArray(extraImages)) {
+      extraImages.forEach((file: File) => {
+        fd.append("images[]", file); // نستخدم images[] ليفهم السيرفر أنها مصفوفة
+      });
+    }
     if (this.isEditing && this.productId) {
       this.productsService.updateProduct(this.productId, fd).subscribe({
         next: () => {
@@ -167,7 +165,7 @@ export class CProductsAddComponent {
   onFileSelect(event: any): void {
     const files = event.files;
     if (files && files.length > 0) {
-      const file = files[0];      
+      const file = files[0];
       this.submitForm.patchValue({ main_image: file });
     }
   }
@@ -176,7 +174,7 @@ export class CProductsAddComponent {
     this.submitForm.patchValue({ main_image: "" });
   }
   onMultipleFilesSelect(event: any): void {
-  const files = event.currentFiles; 
-  this.submitForm.patchValue({ images: files });
-}
+    const files = event.currentFiles;
+    this.submitForm.patchValue({ images: files });
+  }
 }

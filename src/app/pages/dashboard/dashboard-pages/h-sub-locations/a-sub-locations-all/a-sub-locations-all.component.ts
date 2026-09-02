@@ -116,8 +116,6 @@ export class ASubLocationsAllComponent {
     this.ngxSpinnerService.show('actionsLoader');
     this.messageService.clear();
     const updatedStatus: boolean = !location.status;
-    console.log(updatedStatus);
-
     this.subLocationsService
       .toggleLocation(location.id.toString())
       .subscribe(() => {

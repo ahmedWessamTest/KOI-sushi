@@ -37,7 +37,7 @@ export class LoginComponent {
   isLoading: boolean = false;
 
   constructor(
-    
+
     private authService: AuthService,
     private _Router: Router,
     private _ToastrService: ToastrService
@@ -51,35 +51,33 @@ export class LoginComponent {
 
   ngOnInit() {
     // Check if email is stored in localStorage
-      const savedEmail = localStorage.getItem("savedEmail");
-      if (savedEmail) {
-        this.userData.controls["email"].setValue(savedEmail);
-        this.userData.controls["rememberMe"].setValue(true);
-        this.userData.updateValueAndValidity();
-      }
-    
+    const savedEmail = localStorage.getItem("savedEmail");
+    if (savedEmail) {
+      this.userData.controls["email"].setValue(savedEmail);
+      this.userData.controls["rememberMe"].setValue(true);
+      this.userData.updateValueAndValidity();
+    }
+
   }
 
-  onSignInFormSubmitClick() {    
+  onSignInFormSubmitClick() {
     this.isErrorMessage = false;
-    this.isLoading = true;    
+    this.isLoading = true;
     if (this.userData.valid) {
       const { email, password, rememberMe } = this.userData.value;
 
-        // Handle "Remember Me" functionality
-        if (rememberMe) {
-          localStorage.setItem("savedEmail", email);
-        } else {
-          localStorage.removeItem("savedEmail");
-        }
-      
+      // Handle "Remember Me" functionality
+      if (rememberMe) {
+        localStorage.setItem("savedEmail", email);
+      } else {
+        localStorage.removeItem("savedEmail");
+      }
+
       let userData = {
         email: email,
         password: password,
       };
-      // Print form values
-      console.log(userData);
-      
+
       this.authService.login(userData).subscribe({
         next: (response: any) => {
           this.isLoading = false;
@@ -89,7 +87,7 @@ export class LoginComponent {
           }
           if (response.admin) {
             this._ToastrService.success("Successfully logged in");
-              localStorage.setItem("user", JSON.stringify({...response.admin,access_token:response.access_token}));
+            localStorage.setItem("user", JSON.stringify({ ...response.admin, access_token: response.access_token }));
             this._Router.navigate(["/dashboard"]);
           }
         },

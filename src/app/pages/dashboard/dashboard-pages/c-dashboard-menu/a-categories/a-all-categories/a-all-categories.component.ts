@@ -51,9 +51,9 @@ export class AAllCategoriesComponent {
   selectedStatus: number | null = null;
   selectOptions: ISelectOptions[] = [];
   onFilterChange(event: DropdownChangeEvent) {
-  this.selectedStatus = event !== null ? Number(event) : null;  
-  this.loadCategories();
-}
+    this.selectedStatus = event !== null ? Number(event) : null;
+    this.loadCategories();
+  }
 
 
   initDropDownFilter(): void {
@@ -90,9 +90,8 @@ export class AAllCategoriesComponent {
           this.messageService.add({
             severity: 'success',
             summary: 'Updated',
-            detail: `Category ${
-              updatedStatus ? 'Enabled' : 'Disabled'
-            } successfully`,
+            detail: `Category ${updatedStatus ? 'Enabled' : 'Disabled'
+              } successfully`,
           });
           timer(200).subscribe(() =>
             this.ngxSpinnerService.hide('actionsLoader')
@@ -106,9 +105,8 @@ export class AAllCategoriesComponent {
           this.messageService.add({
             severity: 'success',
             summary: 'Updated',
-            detail: `Category ${
-              updatedStatus ? 'Enabled' : 'Disabled'
-            } successfully`,
+            detail: `Category ${updatedStatus ? 'Enabled' : 'Disabled'
+              } successfully`,
           });
           timer(200).subscribe(() =>
             this.ngxSpinnerService.hide('actionsLoader')
@@ -122,35 +120,33 @@ export class AAllCategoriesComponent {
   currentPage = 1;
 
   onPageChange(event: any) {
-  this.currentPage = event.first / event.rows + 1; 
+    this.currentPage = event.first / event.rows + 1;
     this.rowsPerPage = event.rows;
-  this.loadCategories();
-}
+    this.loadCategories();
+  }
 
   loadCategories() {
-  this.loading = true;
+    this.loading = true;
 
-  this.categoriesService
-    .getAllCategories(this.currentPage, this.rowsPerPage, this.selectedStatus)
-    .subscribe({
-      next: (response) => {
-        this.categories = response.categories.data;
-        this.filteredCategories = [...this.categories]
-        this.totalRecords = response.categories.total;
-        console.log(this.totalRecords);
-        
-        this.loading = false;
-      },
-      error: () => {
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to load Category',
-        });
-        this.loading = false;
-      },
-    });
-}
+    this.categoriesService
+      .getAllCategories(this.currentPage, this.rowsPerPage, this.selectedStatus)
+      .subscribe({
+        next: (response) => {
+          this.categories = response.categories.data;
+          this.filteredCategories = [...this.categories]
+          this.totalRecords = response.categories.total;
+          this.loading = false;
+        },
+        error: () => {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to load Category',
+          });
+          this.loading = false;
+        },
+      });
+  }
 
 
   // Add local sorting method
@@ -183,13 +179,13 @@ export class AAllCategoriesComponent {
           ? valueA === valueB
             ? 0
             : valueA
-            ? 1
-            : -1
+              ? 1
+              : -1
           : valueA === valueB
-          ? 0
-          : valueA
-          ? -1
-          : 1;
+            ? 0
+            : valueA
+              ? -1
+              : 1;
       }
 
       return 0;

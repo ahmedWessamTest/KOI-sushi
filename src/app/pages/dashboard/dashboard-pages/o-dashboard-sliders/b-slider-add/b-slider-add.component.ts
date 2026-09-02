@@ -64,8 +64,8 @@ export class BSliderAddComponent implements OnInit {
 
   private initializeForm() {
     this.submitForm = this.fb.group({
-      image_ar: [""],
-      image_en: [""],
+      image_ar: ["", [Validators.required]],
+      image_en: ["", [Validators.required]],
       sort_order: ["", [Validators.required, Validators.min(0)]],
       status: [true, [Validators.required]],
     });
@@ -159,6 +159,8 @@ export class BSliderAddComponent implements OnInit {
 
   clearImage(fieldName: string): void {
     this.submitForm.patchValue({ [fieldName]: "" });
+    this.submitForm.get(fieldName)?.setValidators([Validators.required]);
+    this.submitForm.get(fieldName)?.updateValueAndValidity();
   }
 
   getTypeOf(value: any): string {
