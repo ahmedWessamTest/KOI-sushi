@@ -165,64 +165,74 @@ export class AOrdersComponent implements OnInit {
   }
 
   updateOrderStatus(order: OrderData, isStatus: boolean) {
-  const previousStatus = order.status; // 🔴 احفظ الحالة القديمة
+    const previousStatus = order.status; // 🔴 احفظ الحالة القديمة
 
-  this.ngxSpinnerService.show('actionsLoader');
-  this.messageService.clear('orderStatusMessage');
+    this.messageService.clear('orderStatusMessage');
 
-  this.ordersService
-    .updateOrderStatus(order.id.toString(), order.status, isStatus)
-    .subscribe({
-      next: (response) => {
-        timer(200).subscribe(() =>
-          this.ngxSpinnerService.hide('actionsLoader')
-        );
+    // Optimistic UI for Cancel: Remove immediately without loading
+    if (!isStatus) {
+      this.removeOrder(order.id);
+    } else {
+      this.ngxSpinnerService.show('actionsLoader');
+    }
 
-        const newStatus = response.order.status;
+    this.ordersService
+      .updateOrderStatus(order.id.toString(), order.status, isStatus)
+      .subscribe({
+        next: (response) => {
+          if (isStatus) {
+            timer(200).subscribe(() =>
+              this.ngxSpinnerService.hide('actionsLoader')
+            );
+          }
 
-        if (newStatus === 'delivered') {
-          this.removeOrder(response.order.id);
-        } else {
-          order.status = newStatus;
-        }
+          const newStatus = response.order?.status || previousStatus;
 
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Status Updated',
-          detail: `Order status changed to "${newStatus}"`,
-          life: 3000,
-          key: 'orderStatusMessage',
-        });
+          if (isStatus) {
+            if (newStatus === 'delivered') {
+              this.removeOrder(order.id);
+            } else {
+              order.status = newStatus;
+            }
+          }
 
-        if (!isStatus) {
-          this.removeOrder(response.order.id);
-        }
-      },
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Status Updated',
+            detail: isStatus ? `Order status changed to "${newStatus}"` : 'Order cancelled successfully',
+            life: 3000,
+            key: 'orderStatusMessage',
+          });
+        },
+        error: (err) => {
+          // 🔁 rollback
+          if (isStatus) {
+            order.status = previousStatus;
+            timer(200).subscribe(() =>
+              this.ngxSpinnerService.hide('actionsLoader')
+            );
+          } else {
+            // Revert optimistic removal
+            this.orders.unshift(order);
+            this.applyFilters();
+          }
 
-      error: (err) => {
-        // 🔁 rollback
-        order.status = previousStatus;
+          console.error('Error updating status', err);
 
-        timer(200).subscribe(() =>
-          this.ngxSpinnerService.hide('actionsLoader')
-        );
-
-        console.error('Error updating status', err);
-
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Update Failed',
-          detail: 'Could not update order status.',
-          life: 3000,
-          key: 'orderStatusMessage',
-        });
-      },
-    });
-}
-
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Update Failed',
+            detail: 'Could not update order status.',
+            life: 3000,
+            key: 'orderStatusMessage',
+          });
+        },
+      });
+  }
 
   removeOrder(orderId: number) {
     this.orders = this.orders.filter((order) => order.id !== orderId);
+    this.applyFilters();
   }
 
   findBranches(id: number): string | undefined {

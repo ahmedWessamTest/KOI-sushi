@@ -120,6 +120,16 @@ export class DashboardSideBarComponent {
           ],
         },
         {
+          label: 'Sliders',
+          items: [
+            {
+              label: 'Manage Sliders',
+              icon: 'pi pi-fw pi-images',
+              routerLink: ['/dashboard/sliders'],
+            },
+          ],
+        },
+        {
           label: 'Orders',
           items: [
             {

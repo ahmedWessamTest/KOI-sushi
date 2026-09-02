@@ -1,5 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, ElementRef, inject, QueryList, ViewChildren } from "@angular/core";
+import { Router } from "@angular/router";
 import { FormsModule } from "@angular/forms";
 import dayjs, { Dayjs } from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
@@ -15,7 +16,6 @@ import { finalize } from "rxjs";
 import { ISuperAdminResponse } from "../../../../core/Interfaces/m-home/IHomeStatics";
 import { HomeService } from "../../../../core/services/m-home-statics/home.service";
 import { ChartsComponent } from "./charts/charts.component";
-import { log } from "console";
 
 dayjs.extend(isBetween);
 dayjs.extend(customParseFormat);
@@ -39,7 +39,7 @@ dayjs.extend(customParseFormat);
 })
 export class ADashboardHomeComponent {
   private ngxSpinnerService = inject(NgxSpinnerService);
-  activeBranchId: number = 0;
+  private router = inject(Router);
 
   @ViewChildren("dateInputs") dateInputs!: QueryList<ElementRef>;
 
@@ -55,16 +55,16 @@ export class ADashboardHomeComponent {
 
   ngOnInit(): void {
     this.getDashboardData();
-      if (JSON.parse(localStorage.getItem("user")!).role === "super-admin") this.isAdmin = true;
-      this.name = JSON.parse(localStorage.getItem("user")!).name;
-      
-    
+    if (JSON.parse(localStorage.getItem("user")!).role === "super-admin") this.isAdmin = true;
+    this.name = JSON.parse(localStorage.getItem("user")!).name;
+
+
   }
 
-  getDashboardData(filterParams: any = {}): void {    
+  getDashboardData(filterParams: any = {}): void {
     this.homeService
       .getHomeStatics(filterParams)
-      .pipe(finalize(() => {}))
+      .pipe(finalize(() => { }))
       .subscribe((data) => {
         this.Statics = data;
         this.allBranches = data.branches
@@ -101,9 +101,9 @@ export class ADashboardHomeComponent {
   applyFilter() {
     this.isDropdownOpen = false; // Close dropdown after applying
     this.ngxSpinnerService.show("actionsLoader");
-    
+
     this.homeService
-      .getHomeStatics(this.selectedRange.chosenLabel?.split(" - ")[0], this.selectedRange.chosenLabel?.split(" - ")[1],"",this.activeBranchId)
+      .getHomeStatics(this.selectedRange.chosenLabel?.split(" - ")[0], this.selectedRange.chosenLabel?.split(" - ")[1])
       .subscribe((data) => {
         this.ngxSpinnerService.hide("actionsLoader");
         this.Statics = data;
@@ -113,11 +113,8 @@ export class ADashboardHomeComponent {
   onDateSelected(event: any) {
     this.selectedRange = event;
   }
-  
 
-// دالة مخصصة لتغيير الـ Tab
-onBranchTabChange(id: number) {
-  this.activeBranchId = id;
-  this.applyFilter();
-}
+  navigateToBranch(id: number) {
+    this.router.navigate(['/dashboard/branch-details', id]);
+  }
 }

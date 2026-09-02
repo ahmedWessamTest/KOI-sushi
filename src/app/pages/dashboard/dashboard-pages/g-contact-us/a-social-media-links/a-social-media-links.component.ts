@@ -22,7 +22,7 @@ export class ASocialMediaLinksComponent implements OnInit {
   isLoading: boolean = false;
   private socialLinksService = inject(SocialLinksService);
 
-  constructor(private messageService: MessageService) {}
+  constructor(private messageService: MessageService) { }
 
   ngOnInit() {
     this.fetchSocialMediaLinks();
@@ -47,14 +47,46 @@ export class ASocialMediaLinksComponent implements OnInit {
   // Convert API response into UI-friendly structure
   convertResponseToLinks(contact: ISocialMediaLinks["data"]): any[] {
     return [
-      { key: "twitter", label: "Twitter", icon: "pi-twitter", url: contact.twitter || "" },
-      { key: "snapchat", label: "Snapchat", icon: "pi-comment", url: contact.snapchat || "" },
-      { key: "instagram", label: "Instagram", icon: "pi-instagram", url: contact.instagram || "" },
-      { key: "whatsapp", label: "WhatsApp", icon: "pi-whatsapp", url: contact.whatsapp || "" },
-      { key: "tiktok", label: "TikTok", icon: "pi-tiktok", url: contact.tiktok || "" },
-      { key: "facebook", label: "Facebook", icon: "pi-facebook", url: contact.facebook || "" },
-      { key: "linkedin", label: "LinkedIn", icon: "pi-linkedin", url: contact.linkedin || "" },
-      { key: "email", label: "Email", icon: "pi-envelope", url: contact.email || "" },
+      {
+        key: "twitter", label: "Twitter", icon: "pi-twitter", url: contact.twitter || "",
+        pattern: "^(https?:\\/\\/)?(www\\.)?(twitter\\.com|x\\.com)\\/.+$|^@?[a-zA-Z0-9_]+$",
+        errorMessage: "Enter a valid Twitter/X URL or handle"
+      },
+      {
+        key: "snapchat", label: "Snapchat", icon: "pi-comment", url: contact.snapchat || "",
+        pattern: "^(https?:\\/\\/)?(www\\.)?snapchat\\.com\\/.+$|^@?[a-zA-Z0-9_\\.]+$",
+        errorMessage: "Enter a valid Snapchat URL or username"
+      },
+      {
+        key: "instagram", label: "Instagram", icon: "pi-instagram", url: contact.instagram || "",
+        pattern: "^(https?:\\/\\/)?(www\\.)?instagram\\.com\\/.+$|^@?[a-zA-Z0-9_\\.]+$",
+        errorMessage: "Enter a valid Instagram URL or username"
+      },
+      {
+        key: "whatsapp", label: "WhatsApp", icon: "pi-whatsapp", url: contact.whatsapp || "",
+        pattern: "^(?:\\+2|002|2)?01[0125]\\d{8}$",
+        errorMessage: "Enter a valid Egyptian WhatsApp number (e.g. 01012345678)"
+      },
+      {
+        key: "tiktok", label: "TikTok", icon: "pi-tiktok", url: contact.tiktok || "",
+        pattern: "^(https?:\\/\\/)?(www\\.)?tiktok\\.com\\/.+$|^@?[a-zA-Z0-9_\\.]+$",
+        errorMessage: "Enter a valid TikTok URL or username"
+      },
+      {
+        key: "facebook", label: "Facebook", icon: "pi-facebook", url: contact.facebook || "",
+        pattern: "^(https?:\\/\\/)?(www\\.)?facebook\\.com\\/.+$|^[a-zA-Z0-9_\\.]+$",
+        errorMessage: "Enter a valid Facebook URL or profile ID"
+      },
+      {
+        key: "linkedin", label: "LinkedIn", icon: "pi-linkedin", url: contact.linkedin || "",
+        pattern: "^(https?:\\/\\/)?(www\\.)?linkedin\\.com\\/.+$",
+        errorMessage: "Enter a valid LinkedIn URL"
+      },
+      {
+        key: "email", label: "Email", icon: "pi-envelope", url: contact.email || "",
+        pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
+        errorMessage: "Enter a valid email address"
+      },
     ].filter((link) => link.url !== null); // Remove null values
   }
 

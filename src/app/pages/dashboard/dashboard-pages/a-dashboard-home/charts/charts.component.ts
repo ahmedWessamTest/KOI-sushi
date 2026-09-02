@@ -17,6 +17,7 @@ import { LoadingDataBannerComponent } from "../../../../../shared/components/loa
 })
 export class ChartsComponent {
   Statics = input<ISuperAdminResponse>();
+  showBarCharts = input<boolean>(true);
 
   ngOnInit(): void {
     this.Statics();

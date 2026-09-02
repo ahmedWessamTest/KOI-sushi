@@ -4,7 +4,6 @@ import { ActivatedRoute, RouterLink } from "@angular/router";
 import { ButtonModule } from "primeng/button";
 import { CardModule } from "primeng/card";
 import { TagModule } from "primeng/tag";
-import {  WEB_SITE_IMG_URL } from "../../../../../../core/constants/WEB_SITE_BASE_UTL";
 interface ProductData {
   id: number
   category_id: number
@@ -39,7 +38,6 @@ interface Image {
 })
 export class BProductsDetailsComponent {
   private ActivatedRoute = inject(ActivatedRoute);
-  readonly imgUrl = WEB_SITE_IMG_URL;
   productData!: ProductData;
 
   ngOnInit(): void {

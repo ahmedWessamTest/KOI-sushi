@@ -15,7 +15,6 @@
   .social-media-item {
     display: flex;
     align-items: center;
-    margin-bottom: 15px;
 
     .social-icon {
       font-size: 24px;
@@ -35,9 +34,18 @@
       padding: 8px;
       border: 1px solid #ccc;
       border-radius: 4px;
+      anchor-name: --my-input;
+    }
+
+    .p-error {
+      position-anchor: --my-input;
+      position: absolute;
+      left: anchor(left);
+      bottom: anchor(bottom);
     }
   }
 }
+
 .social-media-item {
   margin-bottom: 20px;
 

@@ -16,7 +16,6 @@ import { ProductsService } from '../../../../../../core/services/d-products/prod
 import { LoadingDataBannerComponent } from '../../../../../../shared/components/loading-data-banner/loading-data-banner.component';
 import { NoDataFoundBannerComponent } from '../../../../../../shared/components/no-data-found-banner/no-data-found-banner.component';
 import { ISelectOptions } from '../../../../../../core/Interfaces/core/ISelectOptions';
-import { WEB_SITE_IMG_URL } from '../../../../../../core/constants/WEB_SITE_BASE_UTL';
 import { Category } from '../../../../../../core/Interfaces/d-products/IGetProductsCategories';
 
 @Component({
@@ -50,7 +49,6 @@ export class AAllProductsComponent {
     label: string;
   }[];
   allProducts!: any;
-  readonly imgUrl = WEB_SITE_IMG_URL;
   private ngxSpinnerService = inject(NgxSpinnerService);
 
   private messageService = inject(MessageService);

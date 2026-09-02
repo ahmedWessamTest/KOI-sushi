@@ -24,7 +24,6 @@ import { Category } from '../../../../../../core/Interfaces/h-category/ICategory
 import { ProductsService } from '../../../../../../core/services/d-products/products.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { OnlyNumberDirective } from '../../../../../../only-number.directive';
-import { WEB_SITE_IMG_URL } from '../../../../../../core/constants/WEB_SITE_BASE_UTL';
 import { productsData } from '../../../../../../core/Interfaces/d-products/IGetAllProducts';
 interface productImages {
   image: string;
@@ -64,9 +63,9 @@ export class HProductsEditComponent {
   private productsService = inject(ProductsService);
 
   private ngxSpinnerService = inject(NgxSpinnerService);
-  existingGalleryImages: productImages[]= [];
+  existingGalleryImages: productImages[] = [];
   newGalleryImages: File[] = [];
-deletedImagesIds: number[] = [];
+  deletedImagesIds: number[] = [];
   private router = inject(Router);
 
   private messageService = inject(MessageService);
@@ -92,18 +91,18 @@ deletedImagesIds: number[] = [];
   }
   removeExistingImage(image: productImages) {
 
-  if (!image.isNew) {
-    this.deletedImagesIds.push(image.id);
-  }
+    if (!image.isNew) {
+      this.deletedImagesIds.push(image.id);
+    }
 
-  this.existingGalleryImages =
-    this.existingGalleryImages.filter(img => img.id !== image.id);
+    this.existingGalleryImages =
+      this.existingGalleryImages.filter(img => img.id !== image.id);
 
-  if (image.isNew && image.file) {
-    this.newGalleryImages =
-      this.newGalleryImages.filter(file => file !== image.file);
+    if (image.isNew && image.file) {
+      this.newGalleryImages =
+        this.newGalleryImages.filter(file => file !== image.file);
+    }
   }
-}
 
   ngOnInit() {
     this.initializeForm();
@@ -114,31 +113,31 @@ deletedImagesIds: number[] = [];
       this.activatedRoute.snapshot.data['products']?.data;
 
     if (productData) {
-      
+
       this.patchFormData(productData)
     }
   }
   patchFormData(product: productsData): void {
     this.productId = product.id;
-      this.isBaseImage = product.main_image;
+    this.isBaseImage = product.main_image;
 
-      if (product.images && product.images.length > 0) {
-        this.existingGalleryImages = product.images.map(image => ({image:image.image,id:image.id,isNew:false}));
-      }
-      console.log(product);
-      
+    if (product.images && product.images.length > 0) {
+      this.existingGalleryImages = product.images.map(image => ({ image: image.image, id: image.id, isNew: false }));
+    }
+    console.log(product);
+
     this.submitForm.patchValue({
       main_image: product.main_image,
       price: product.price,
       category_id: product.category_id,
-      title_en:product.title_en,
-      title_ar:product.title_ar,
-      description_en:product.description_en,
+      title_en: product.title_en,
+      title_ar: product.title_ar,
+      description_en: product.description_en,
       description_ar: product.description_ar,
-      status:product.status
+      status: product.status
     });
     console.log(this.submitForm.value);
-    
+
   }
 
   saveForm() {
@@ -151,13 +150,13 @@ deletedImagesIds: number[] = [];
     this.messageService.clear();
 
     Object.keys(this.submitForm.value).forEach((key) => {
-      if(key === "status") {
+      if (key === "status") {
         const numVal = Number(this.submitForm.value[key])
         fd.append(key, numVal.toString());
       } else if (key !== "main_image" && key !== "images") {
         fd.append(key, this.submitForm.value[key]);
       }
-      
+
     });
 
     if (typeof this.submitForm.get("main_image")?.value == "object") {
@@ -165,32 +164,32 @@ deletedImagesIds: number[] = [];
     } else {
       fd.delete("main_image");
     }
-    const extraImages = this.submitForm.get("images")?.value.filter((image:productImages) => {
+    const extraImages = this.submitForm.get("images")?.value.filter((image: productImages) => {
       return !this.deletedImagesIds.includes(image.id)
     });
     console.log(extraImages);
-    
+
     this.deletedImagesIds.forEach(id => {
-    fd.append('delete_images[]', id.toString());
-  });
-  if (this.newGalleryImages.length > 0) {
-    this.newGalleryImages.forEach((file: File) => {
-      fd.append("images[]", file); 
+      fd.append('delete_images[]', id.toString());
     });
-  }
-      this.productsService.updateProduct(this.productId?.toString(), fd).subscribe({
-        next: () => {
-          this.router.navigate(["/dashboard/menu/products/products-index"]);
-          this.messageService.add({ severity: "success", summary: "Updated", detail: "Product updated successfully" });
-          timer(200).subscribe(() => this.ngxSpinnerService.hide("actionsLoader"));
-        },
-        error: (error: HttpErrorResponse) => {
-          this.ngxSpinnerService.hide("actionsLoader");
-          // if (error.error.errors.image) {
-          //   this.errorMessage = error.error.errors.image[0];
-          // }
-        },
+    if (this.newGalleryImages.length > 0) {
+      this.newGalleryImages.forEach((file: File) => {
+        fd.append("images[]", file);
       });
+    }
+    this.productsService.updateProduct(this.productId?.toString(), fd).subscribe({
+      next: () => {
+        this.router.navigate(["/dashboard/menu/products/products-index"]);
+        this.messageService.add({ severity: "success", summary: "Updated", detail: "Product updated successfully" });
+        timer(200).subscribe(() => this.ngxSpinnerService.hide("actionsLoader"));
+      },
+      error: (error: HttpErrorResponse) => {
+        this.ngxSpinnerService.hide("actionsLoader");
+        // if (error.error.errors.image) {
+        //   this.errorMessage = error.error.errors.image[0];
+        // }
+      },
+    });
 
   }
 
@@ -209,19 +208,19 @@ deletedImagesIds: number[] = [];
     this.submitForm.patchValue({ main_image: '' });
   }
   private tempImageId = -1;
-  onMultipleFilesSelect(event: any): void {    
-  const files: File[] = event.currentFiles;
-  files.forEach(file => {
-    this.newGalleryImages.push(file);
-    // preview فقط
-    this.existingGalleryImages.push({
-      id: this.tempImageId--,
-      image: URL.createObjectURL(file),
-      isNew: true,
-      file
+  onMultipleFilesSelect(event: any): void {
+    const files: File[] = event.currentFiles;
+    files.forEach(file => {
+      this.newGalleryImages.push(file);
+      // preview فقط
+      this.existingGalleryImages.push({
+        id: this.tempImageId--,
+        image: URL.createObjectURL(file),
+        isNew: true,
+        file
+      });
+      this.submitForm.get('images')?.patchValue(this.newGalleryImages)
     });
-    this.submitForm.get('images')?.patchValue(this.newGalleryImages)
-  });
-}
+  }
 
 }

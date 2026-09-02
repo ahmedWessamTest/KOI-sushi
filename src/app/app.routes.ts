@@ -24,6 +24,7 @@ import { comboDetailsResolver } from './core/resolvers/d-combos/combo-details.re
 import { discountOfferResolver } from './core/resolvers/e-discount-offer/discount-offer.resolver';
 import { halfMirrorOfferResolver } from './core/resolvers/f-half-mirror-offer/half-mirror-offer.resolver';
 import { customOfferDetailsResolver } from './core/resolvers/g-custom-offers/custom-offer-details.resolver';
+import { sliderDetailsResolver } from './core/resolvers/r-sliders/slider-details.resolver';
 
 export const routes: Routes = [
   // Auth
@@ -76,6 +77,17 @@ export const routes: Routes = [
             data: {
               title: 'KOI Sushi',
               description: 'Dashboard Page',
+            },
+          },
+          {
+            path: 'branch-details/:id',
+            loadComponent: () =>
+              import('./pages/dashboard/dashboard-pages/a-dashboard-home/branch-details/branch-details.component').then(
+                (c) => c.BranchDetailsComponent,
+              ),
+            data: {
+              title: 'KOI Sushi - Branch Details',
+              description: 'Dashboard Branch Details Page',
             },
           },
           // offers
@@ -1301,6 +1313,41 @@ export const routes: Routes = [
             data: {
               title: 'KOI Sushi',
               description: 'Dashboard Page',
+            },
+          },
+          {
+            path: 'sliders',
+            loadComponent: () =>
+              import('./pages/dashboard/dashboard-pages/o-dashboard-sliders/a-all-sliders/a-all-sliders.component').then(
+                (c) => c.AAllSlidersComponent,
+              ),
+            data: {
+              title: 'KOI Sushi - Sliders',
+              description: 'Dashboard Sliders Page',
+            },
+          },
+          {
+            path: 'sliders/add',
+            loadComponent: () =>
+              import('./pages/dashboard/dashboard-pages/o-dashboard-sliders/b-slider-add/b-slider-add.component').then(
+                (c) => c.BSliderAddComponent,
+              ),
+            data: {
+              title: 'KOI Sushi - Add Slider',
+              description: 'Dashboard Add Slider Page',
+            },
+          },
+          {
+            path: 'sliders/edit/:id',
+            resolve: { slider: sliderDetailsResolver },
+            runGuardsAndResolvers: 'always',
+            loadComponent: () =>
+              import('./pages/dashboard/dashboard-pages/o-dashboard-sliders/b-slider-add/b-slider-add.component').then(
+                (c) => c.BSliderAddComponent,
+              ),
+            data: {
+              title: 'KOI Sushi - Edit Slider',
+              description: 'Dashboard Edit Slider Page',
             },
           },
           {

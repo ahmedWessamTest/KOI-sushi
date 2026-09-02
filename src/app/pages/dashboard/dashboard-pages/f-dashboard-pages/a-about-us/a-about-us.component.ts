@@ -6,7 +6,6 @@ import { ButtonModule } from "primeng/button";
 import { EditorModule } from "primeng/editor";
 import { MessagesModule } from "primeng/messages";
 import { ToastModule } from "primeng/toast";
-import { SafeHtmlPipe } from "../../../../../core/pipes/safe-html.pipe";
 import { LoadingDataBannerComponent } from "../../../../../shared/components/loading-data-banner/loading-data-banner.component";
 
 import "jodit/esm/plugins/add-new-line/add-new-line.js";
@@ -32,14 +31,12 @@ import { finalize, timer } from "rxjs";
 import { IAboutUsData } from "../../../../../core/Interfaces/n-about-us/IAboutUsData";
 import { AboutUsService } from "../../../../../core/services/n-about-us/about-us.service";
 import { CardModule } from "primeng/card";
-import {  WEB_SITE_IMG_URL } from "../../../../../core/constants/WEB_SITE_BASE_UTL";
 
 @Component({
   selector: "app-a-about-us",
   standalone: true,
   imports: [
     FormsModule,
-    SafeHtmlPipe,
     ToastModule,
     ButtonModule,
     MessagesModule,
@@ -54,7 +51,6 @@ import {  WEB_SITE_IMG_URL } from "../../../../../core/constants/WEB_SITE_BASE_U
 })
 export class AAboutUsComponent {
   aboutUs!: IAboutUsData;
-  readonly imgUrl = WEB_SITE_IMG_URL;
 
   private messageService = inject(MessageService);
 
@@ -77,7 +73,7 @@ export class AAboutUsComponent {
     const file = event.target.files[0];
     if (file) {
       console.log(file);
-      
+
       this.aboutImage = file;
     }
   }
@@ -88,7 +84,7 @@ export class AAboutUsComponent {
     let fd = new FormData();
     Object.keys(this.aboutUs.about).forEach((key) => {
       let data = { ...this.aboutUs.about } as any;
-      if(key !== "image") {
+      if (key !== "image") {
         fd.append(key, data[key] as any);
       }
     });
