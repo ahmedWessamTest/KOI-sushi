@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './auth/gurd/auth.guard';
+import { superAdminGuard } from './auth/gurd/super-admin.guard';
 import { loginGuard } from './auth/gurd/login.guard';
 import { AuthLayoutComponent } from './core/layouts/auth-layout/auth-layout.component';
 import { tutorialDetailsResolver } from './core/resolvers/a-tutorial-content/tutorial-details.resolver';
@@ -70,6 +71,7 @@ export const routes: Routes = [
         children: [
           {
             path: '',
+            canActivate: [superAdminGuard],
             loadComponent: () =>
               import('./pages/dashboard/dashboard-pages/a-dashboard-home/a-dashboard-home.component').then(
                 (c) => c.ADashboardHomeComponent,

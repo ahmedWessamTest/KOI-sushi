@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
@@ -54,6 +54,7 @@ export class AAllProductsComponent {
   private messageService = inject(MessageService);
 
   private productsService = inject(ProductsService);
+  private cdRef = inject(ChangeDetectorRef);
 
   // Dropdown
   selectedStatus: number | null = null;
@@ -150,35 +151,64 @@ export class AAllProductsComponent {
     this.ngxSpinnerService.show('actionsLoader');
     this.messageService.clear();
 
-    const updatedStatus = !Product.status; // Toggle between 0 and 1
-    this.productsService.enableProduct(Product.id.toString()).subscribe(() => {
-      this.messageService.add({
-        severity: 'success',
-        summary: 'Updated',
-        detail: `Product ${updatedStatus ? 'Enabled' : 'Disabled'} successfully`,
-      });
-      timer(200).subscribe(() => this.ngxSpinnerService.hide('actionsLoader'));
-      Product.status = updatedStatus;
+    this.productsService.enableProduct(Product.id.toString()).subscribe({
+      next: () => {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Updated',
+          detail: `Product ${Product.status ? 'Enabled' : 'Disabled'} successfully`,
+        });
+        timer(200).subscribe(() => this.ngxSpinnerService.hide('actionsLoader'));
+      },
+      error: (err: any) => {
+        Product.status = !Product.status;
+        this.ngxSpinnerService.hide('actionsLoader');
+        const errorMessage =
+          err?.error?.message ||
+          (typeof err?.error === 'string' ? err.error : null) ||
+          'Failed to update product status';
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: errorMessage,
+        });
+        this.cdRef.detectChanges();
+      },
     });
   }
+
   // Toggle recommended
   toggleRecommendedStatus(Product: any) {
     this.ngxSpinnerService.show('actionsLoader');
     this.messageService.clear();
 
-    const updatedStatus = !Product.is_recommended; // Toggle between 0 and 1
     this.productsService
       .toggleProductRecommendation(Product.id.toString())
-      .subscribe(() => {
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Updated',
-          detail: `Recommended ${updatedStatus ? 'Enabled' : 'Disabled'} successfully`,
-        });
-        timer(200).subscribe(() =>
-          this.ngxSpinnerService.hide('actionsLoader'),
-        );
-        Product.is_recommended = updatedStatus;
+      .subscribe({
+        next: () => {
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Updated',
+            detail: `Recommended ${Product.is_recommended ? 'Enabled' : 'Disabled'} successfully`,
+          });
+          timer(200).subscribe(() =>
+            this.ngxSpinnerService.hide('actionsLoader'),
+          );
+        },
+        error: (err: any) => {
+          Product.is_recommended = !Product.is_recommended;
+          this.ngxSpinnerService.hide('actionsLoader');
+          const errorMessage =
+            err?.error?.message ||
+            (typeof err?.error === 'string' ? err.error : null) ||
+            'Failed to update recommendation status';
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: errorMessage,
+          });
+          this.cdRef.detectChanges();
+        },
       });
   }
 

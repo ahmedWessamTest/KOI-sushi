@@ -107,7 +107,7 @@
           <p-inputSwitch
             [trueValue]="true"
             [falseValue]="false"
-            [ngModel]="product.status"
+            [(ngModel)]="product.status"
             (onChange)="toggleProductStatus(product)"></p-inputSwitch>
         </td>
         <td class="text-center">
@@ -124,7 +124,7 @@
           <p-inputSwitch
             [trueValue]="true"
             [falseValue]="false"
-            [ngModel]="product.is_recommended"
+            [(ngModel)]="product.is_recommended"
             (onChange)="toggleRecommendedStatus(product)"></p-inputSwitch>
         </td>
         <td class="text-center">
