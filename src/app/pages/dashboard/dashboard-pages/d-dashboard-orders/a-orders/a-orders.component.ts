@@ -7,8 +7,9 @@ import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
 import { NgxSpinnerService } from 'ngx-spinner';
-import { MenuItem, MessageService } from 'primeng/api';
+import { ConfirmationService, MenuItem, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { Table, TableModule } from 'primeng/table';
 import { ToastModule } from 'primeng/toast';
@@ -35,6 +36,7 @@ dayjs.extend(isSameOrBefore);
     RouterLink,
     DropdownModule,
     ToastModule,
+    ConfirmDialogModule,
     LoadingDataBannerComponent,
     TableModule,
     CommonModule,
@@ -43,7 +45,7 @@ dayjs.extend(isSameOrBefore);
   ],
   templateUrl: './a-orders.component.html',
   styleUrl: './a-orders.component.scss',
-  providers: [MessageService],
+  providers: [MessageService, ConfirmationService],
 })
 export class AOrdersComponent implements OnInit {
   orders: OrderData[] = [];
@@ -57,6 +59,7 @@ export class AOrdersComponent implements OnInit {
   private ordersService = inject(OrdersService);
   private ngxSpinnerService = inject(NgxSpinnerService);
   private activatedRoute = inject(ActivatedRoute);
+  private confirmationService = inject(ConfirmationService);
   messageService = inject(MessageService);
   rowsPerPage = 10;
   currentPage = 1;
@@ -155,8 +158,29 @@ export class AOrdersComponent implements OnInit {
     return this.statusSteps.indexOf(status);
   }
 
-  getSteps(): MenuItem[] {
-    return this.statusSteps.map((step) => ({ label: step }));
+  isNonCashPayment(method?: string): boolean {
+    if (!method) return false;
+    return method.trim().toLowerCase() !== 'cash';
+  }
+
+  cancelOrder(order: OrderData) {
+    if (this.isNonCashPayment(order.payment_method)) {
+      const methodLabel = this.getPaymentMethodLabel(order.payment_method);
+      this.confirmationService.confirm({
+        message: `This order was paid via "${methodLabel}". Are you sure you want to cancel this order?`,
+        header: 'Warning: Online / Card Payment',
+        icon: 'pi pi-exclamation-triangle text-amber-500',
+        acceptLabel: 'Yes, Cancel Order',
+        rejectLabel: 'No, Keep Order',
+        acceptButtonStyleClass: 'p-button-danger',
+        rejectButtonStyleClass: 'p-button-secondary p-button-text',
+        accept: () => {
+          this.updateOrderStatus(order, false);
+        },
+      });
+    } else {
+      this.updateOrderStatus(order, false);
+    }
   }
 
   updateOrderStatus(order: OrderData, isStatus: boolean) {
@@ -345,6 +369,26 @@ export class AOrdersComponent implements OnInit {
       }
     });
   }
+  getPaymentMethodLabel(method?: string): string {
+    if (!method) return 'N/A';
+    const normalized = method.trim().toLowerCase();
+    if (normalized === 'cash') return 'Cash';
+    if (normalized === 'payusingcc') return 'Credit/Debit card';
+    return method;
+  }
+
+  getPaymentMethodClass(method?: string): string {
+    if (!method) return 'text-gray-500';
+    const normalized = method.trim().toLowerCase();
+    if (normalized === 'cash') {
+      return 'bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-1 rounded text-xs font-semibold';
+    }
+    if (normalized === 'payusingcc') {
+      return 'bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-1 rounded text-xs font-semibold';
+    }
+    return 'bg-gray-100 text-gray-700 border border-gray-200 px-2 py-1 rounded text-xs font-semibold';
+  }
+
   currentSearchTerm: string = '';
   applyFilters(): void {
     let filtered = [...this.orders];
@@ -355,7 +399,9 @@ export class AOrdersComponent implements OnInit {
         return (
           order.id.toString().includes(this.currentSearchTerm) ||
           order.user?.name.toLowerCase().includes(this.currentSearchTerm) ||
-          order.total_price.toString().includes(this.currentSearchTerm)
+          order.total_price.toString().includes(this.currentSearchTerm) ||
+          order.payment_method?.toLowerCase().includes(this.currentSearchTerm) ||
+          this.getPaymentMethodLabel(order.payment_method).toLowerCase().includes(this.currentSearchTerm)
         );
       });
     }

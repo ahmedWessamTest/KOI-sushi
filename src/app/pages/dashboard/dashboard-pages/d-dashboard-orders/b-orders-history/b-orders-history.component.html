@@ -49,6 +49,7 @@
         'id',
         'name',
         'created_at',
+        'payment_method',
         'total_price',
         'address.address'
       ]" [value]="filteredOrders" responsiveLayout="scroll" sortField="created_at" columnResizeMode="expand"
@@ -64,6 +65,9 @@
           </th>
           <th>
             Time
+          </th>
+          <th pSortableColumn="payment_method">
+            Payment Method <p-sortIcon field="payment_method" />
           </th>
           <th>Branch</th>
           <th pSortableColumn="address" pResizableColumn>
@@ -83,6 +87,11 @@
           <td>{{ order?.user?.name || "N/A" }}</td>
           <td>{{ (order?.created_at | date) ?? 'N/A' }}</td>
           <td>{{ (order?.created_at | date:'HH:mm') ?? 'N/A' }}</td>
+          <td>
+            <span [class]="getPaymentMethodClass(order?.payment_method)">
+              {{ getPaymentMethodLabel(order?.payment_method) }}
+            </span>
+          </td>
           <td>
             {{ order?.branch?.title_en ?? 'N/A' }}
           </td>

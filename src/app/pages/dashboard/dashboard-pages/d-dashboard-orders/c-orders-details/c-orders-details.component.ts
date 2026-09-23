@@ -8,12 +8,14 @@ import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { BadgeModule } from 'primeng/badge';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { TableModule } from 'primeng/table';
+import { ToastModule } from 'primeng/toast';
 import { timer } from 'rxjs';
 import {
   Address,
@@ -68,11 +70,13 @@ export interface CartDisplayGroup {
     CardModule,
     ButtonModule,
     BadgeModule,
+    ToastModule,
+    ConfirmDialogModule,
   ],
   templateUrl: './c-orders-details.component.html',
   styleUrl: './c-orders-details.component.scss',
 
-  providers: [MessageService],
+  providers: [MessageService, ConfirmationService],
 })
 export class COrdersDetailsComponent {
   order!: IOrderById;
@@ -84,8 +88,10 @@ export class COrdersDetailsComponent {
   userAddress: Address[] = [];
   userPromoCode: Promo[] = [];
   userOrders: Item[] = [];
+  previousStatus: string = '';
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
+  private confirmationService = inject(ConfirmationService);
 
   ngOnInit(): void {
     this.activatedRoute.paramMap.subscribe(() => {
@@ -97,6 +103,9 @@ export class COrdersDetailsComponent {
   userPhones: string = '';
   fetchData(): void {
     this.order = this.activatedRoute.snapshot.data['orderDetails'];
+    if (this.order?.order) {
+      this.previousStatus = this.order.order.status;
+    }
 
     this.processComboGroups();
     this.processCartDisplay();
@@ -252,6 +261,26 @@ export class COrdersDetailsComponent {
     return Number(orderdetails.total_price);
   }
 
+  getPaymentMethodLabel(method?: string): string {
+    if (!method) return 'N/A';
+    const normalized = method.trim().toLowerCase();
+    if (normalized === 'cash') return 'Cash';
+    if (normalized === 'payusingcc') return 'Credit/Debit card';
+    return method;
+  }
+
+  getPaymentMethodClass(method?: string): string {
+    if (!method) return 'text-gray-500';
+    const normalized = method.trim().toLowerCase();
+    if (normalized === 'cash') {
+      return 'bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full text-xs font-semibold';
+    }
+    if (normalized === 'payusingcc') {
+      return 'bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-full text-xs font-semibold';
+    }
+    return 'bg-gray-100 text-gray-700 border border-gray-200 px-2.5 py-1 rounded-full text-xs font-semibold';
+  }
+
   printOrderReceipt() {
     const receiptContent = document.getElementById('receipt-section');
 
@@ -353,6 +382,10 @@ export class COrdersDetailsComponent {
             </tr>
             ${Object.values(printedReceiptRows).filter(Boolean).join('')}
             <tr>
+              <td>Payment Method:</td>
+              <td>${this.getPaymentMethodLabel(order.payment_method)}</td>
+            </tr>
+            <tr>
               <td><strong>Total:</strong></td>
               <td><strong>${totalPrice} EGP</strong></td>
             </tr>
@@ -433,11 +466,6 @@ export class COrdersDetailsComponent {
         value: 'canceled',
         icon: 'pi pi-times text-red-500',
       },
-      {
-        label: 'Failed',
-        value: 'failed',
-        icon: 'pi pi-times-circle text-red-500',
-      },
     ];
 
     const currentIndex = statusWithIcons.findIndex(
@@ -450,7 +478,39 @@ export class COrdersDetailsComponent {
     }));
   }
 
+  isNonCashPayment(method?: string): boolean {
+    if (!method) return false;
+    return method.trim().toLowerCase() !== 'cash';
+  }
+
+  onStatusChange(order: any, event: any) {
+    const newStatus = event.value;
+    if (newStatus === 'canceled' && this.isNonCashPayment(order.payment_method)) {
+      const methodLabel = this.getPaymentMethodLabel(order.payment_method);
+      this.confirmationService.confirm({
+        message: `This order was paid via "${methodLabel}". Are you sure you want to cancel this order?`,
+        header: 'Warning: Online / Card Payment',
+        icon: 'pi pi-exclamation-triangle text-amber-500',
+        acceptLabel: 'Yes, Cancel Order',
+        rejectLabel: 'No, Keep Order',
+        acceptButtonStyleClass: 'p-button-danger',
+        rejectButtonStyleClass: 'p-button-secondary p-button-text',
+        accept: () => {
+          this.previousStatus = newStatus;
+          this.updateOrderStatus(order, true);
+        },
+        reject: () => {
+          order.status = this.previousStatus;
+        },
+      });
+    } else {
+      this.previousStatus = newStatus;
+      this.updateOrderStatus(order, true);
+    }
+  }
+
   updateOrderStatus(order: any, isStatus: boolean) {
+    const rollbackStatus = this.previousStatus;
     this.ngxSpinnerService.show('actionsLoader');
     this.messageService.clear('orderStatusMessage');
     this.ordersService
@@ -460,11 +520,13 @@ export class COrdersDetailsComponent {
           timer(200).subscribe(() =>
             this.ngxSpinnerService.hide('actionsLoader'),
           );
-          order = response.order;
+          const updatedStatus = response.order?.status || order.status;
+          order.status = updatedStatus;
+          this.previousStatus = updatedStatus;
           this.messageService.add({
             severity: 'success',
             summary: 'Status Updated',
-            detail: `Order status changed to "${order.status}"`,
+            detail: `Order status changed to "${updatedStatus}"`,
             life: 3000,
             key: 'orderStatusMessage',
           });
@@ -472,6 +534,8 @@ export class COrdersDetailsComponent {
           }
         },
         error: (err) => {
+          order.status = rollbackStatus;
+          this.previousStatus = rollbackStatus;
           timer(200).subscribe(() =>
             this.ngxSpinnerService.hide('actionsLoader'),
           );

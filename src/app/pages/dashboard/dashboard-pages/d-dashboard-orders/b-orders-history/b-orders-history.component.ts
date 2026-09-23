@@ -339,6 +339,26 @@ export class BOrdersHistoryComponent implements OnInit {
       }
     });
   }
+  getPaymentMethodLabel(method?: string): string {
+    if (!method) return 'N/A';
+    const normalized = method.trim().toLowerCase();
+    if (normalized === 'cash') return 'Cash';
+    if (normalized === 'payusingcc') return 'Credit/Debit card';
+    return method;
+  }
+
+  getPaymentMethodClass(method?: string): string {
+    if (!method) return 'text-gray-500';
+    const normalized = method.trim().toLowerCase();
+    if (normalized === 'cash') {
+      return 'bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-1 rounded text-xs font-semibold';
+    }
+    if (normalized === 'payusingcc') {
+      return 'bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-1 rounded text-xs font-semibold';
+    }
+    return 'bg-gray-100 text-gray-700 border border-gray-200 px-2 py-1 rounded text-xs font-semibold';
+  }
+
   currentSearchTerm: string = '';
   applyFilters(): void {
     let filtered = [...this.orders];
@@ -349,7 +369,9 @@ export class BOrdersHistoryComponent implements OnInit {
         return (
           order.id.toString().includes(this.currentSearchTerm) ||
           order.user?.name.toLowerCase().includes(this.currentSearchTerm) ||
-          order.total_price.toString().includes(this.currentSearchTerm)
+          order.total_price.toString().includes(this.currentSearchTerm) ||
+          order.payment_method?.toLowerCase().includes(this.currentSearchTerm) ||
+          this.getPaymentMethodLabel(order.payment_method).toLowerCase().includes(this.currentSearchTerm)
         );
       });
     }

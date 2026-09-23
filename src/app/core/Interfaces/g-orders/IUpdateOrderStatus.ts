@@ -56,6 +56,7 @@ export interface orderData {
   branch: Branches;
   time: string;
   user: User | null;
+  payment_method?: string;
 }
 
 export interface User {

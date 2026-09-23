@@ -178,6 +178,7 @@ export interface Order {
   addressinfo: Addressinfo;
   promo: Promo;
   note_text?: string;
+  payment_method?: string;
 }
 
 export interface Promo {
