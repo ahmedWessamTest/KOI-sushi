@@ -11,6 +11,7 @@ import { NgxSpinnerService } from 'ngx-spinner';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
+import { InputSwitchModule } from 'primeng/inputswitch';
 import { InputTextModule } from 'primeng/inputtext';
 import { ToastModule } from 'primeng/toast';
 import { finalize, timer } from 'rxjs';
@@ -30,6 +31,7 @@ import { AppVersionsService } from '../../../../../core/services/q-app-versions/
     ButtonModule,
     CardModule,
     InputTextModule,
+    InputSwitchModule,
     ToastModule,
   ],
   templateUrl: './app-versions.component.html',
@@ -39,6 +41,13 @@ import { AppVersionsService } from '../../../../../core/services/q-app-versions/
 export class AppVersionsComponent implements OnInit {
   versionForm: FormGroup;
   isLoading = false;
+
+  // Under review toggle states
+  ios_is_under_review = false;
+  android_is_under_review = false;
+
+  isUpdatingIosReview = false;
+  isUpdatingAndroidReview = false;
 
   private fb = inject(FormBuilder);
   private appVersionsService = inject(AppVersionsService);
@@ -83,10 +92,79 @@ export class AppVersionsComponent implements OnInit {
               android_version: response.data.android?.version || '',
               ios_version: response.data.ios?.version || '',
             });
+
+            this.android_is_under_review = Boolean(
+              response.data.android?.is_under_review
+            );
+            this.ios_is_under_review = Boolean(
+              response.data.ios?.is_under_review
+            );
           }
         },
         error: (err) => {
           console.error('Error fetching app versions', err);
+        },
+      });
+  }
+
+  onToggleReview(platform: 'ios' | 'android'): void {
+    this.messageService.clear();
+
+    const previousValue =
+      platform === 'ios'
+        ? this.ios_is_under_review
+        : this.android_is_under_review;
+    const newValue = !previousValue;
+
+    if (platform === 'ios') {
+      this.ios_is_under_review = newValue;
+      this.isUpdatingIosReview = true;
+    } else {
+      this.android_is_under_review = newValue;
+      this.isUpdatingAndroidReview = true;
+    }
+
+    const payload: IAppVersionsUpdatePayload =
+      platform === 'ios'
+        ? { ios_is_under_review: newValue }
+        : { android_is_under_review: newValue };
+
+    this.appVersionsService
+      .updateAppVersions(payload)
+      .pipe(
+        finalize(() => {
+          if (platform === 'ios') {
+            this.isUpdatingIosReview = false;
+          } else {
+            this.isUpdatingAndroidReview = false;
+          }
+        })
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail:
+              res?.message ||
+              `${platform === 'ios' ? 'iOS' : 'Android'} review status updated successfully`,
+          });
+        },
+        error: (err) => {
+          // Revert state on failure
+          if (platform === 'ios') {
+            this.ios_is_under_review = previousValue;
+          } else {
+            this.android_is_under_review = previousValue;
+          }
+
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail:
+              err?.error?.message ||
+              `Failed to update ${platform === 'ios' ? 'iOS' : 'Android'} review status`,
+          });
         },
       });
   }

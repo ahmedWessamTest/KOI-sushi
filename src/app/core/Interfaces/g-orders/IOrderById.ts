@@ -36,6 +36,7 @@ export interface Orderdetail {
   branch: Branch;
   address: Address;
   items: Item[];
+  offers?: any[];
   promo_code: any;
   voucher: any;
 }
@@ -131,6 +132,9 @@ export interface Item {
   combo_offer_id: any;
   combo_group_id: any;
   price: string;
+  offer_applied?: boolean;
+  offer_value?: string;
+  tax_base?: string;
   quantity: number;
   created_at: string;
   updated_at: string;

@@ -52,6 +52,34 @@
           }
         }
       </div>
+
+      <!-- iOS Under Review Toggle -->
+      <div class="flex items-center justify-between p-3 rounded-lg border border-gray-200 bg-gray-50/50">
+        <div class="flex flex-col">
+          <label class="font-medium text-gray-800">iOS Under Review</label>
+          <span class="text-xs text-gray-500">Enable or disable review mode for iOS app</span>
+        </div>
+        <p-inputSwitch
+          [ngModel]="ios_is_under_review"
+          [ngModelOptions]="{ standalone: true }"
+          [disabled]="isUpdatingIosReview"
+          (onChange)="onToggleReview('ios')"
+        ></p-inputSwitch>
+      </div>
+
+      <!-- Android Under Review Toggle -->
+      <div class="flex items-center justify-between p-3 rounded-lg border border-gray-200 bg-gray-50/50">
+        <div class="flex flex-col">
+          <label class="font-medium text-gray-800">Android Under Review</label>
+          <span class="text-xs text-gray-500">Enable or disable review mode for Android app</span>
+        </div>
+        <p-inputSwitch
+          [ngModel]="android_is_under_review"
+          [ngModelOptions]="{ standalone: true }"
+          [disabled]="isUpdatingAndroidReview"
+          (onChange)="onToggleReview('android')"
+        ></p-inputSwitch>
+      </div>
     </form>
   </ng-template>
 

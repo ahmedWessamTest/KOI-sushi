@@ -85,59 +85,48 @@
 
   <!-- Address Details -->
   @if (order?.order?.address) {
-    <p-card header="Address Details" styleClass="shadow-lg border">
-      <p-table
-        [value]="userAddress"
-        [paginator]="false"
-        [rows]="5"
-        responsiveLayout="scroll"
-        styleClass="fixed-width-table"
-      >
-        <ng-template pTemplate="header">
-          <tr>
-            <th class="text-center">City</th>
-            <th class="text-center">Area</th>
-            <th class="text-center">Address Info</th>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-user>
-          <tr>
-            <td class="text-center">
-              {{ order?.order?.address?.region?.governorate?.title_en ?? 'N/A' }}
-            </td>
-            <td
-              [title]="order?.order?.address?.region?.title_en ?? 'N/A'"
-              class="text-center text-wrap word-break"
-            >
-              {{ order?.order?.address?.region?.title_en ?? 'N/A' }}
-            </td>
-            <td
-              [title]="order?.order?.address?.address ?? 'N/A'"
-              class="text-center text-wrap word-break"
-            >
-              {{ order?.order?.address?.address ?? 'N/A' }}
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </p-card>
+  <p-card header="Address Details" styleClass="shadow-lg border">
+    <p-table [value]="userAddress" [paginator]="false" [rows]="5" responsiveLayout="scroll"
+      styleClass="fixed-width-table">
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="text-center">City</th>
+          <th class="text-center">Area</th>
+          <th class="text-center">Address Info</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-user>
+        <tr>
+          <td class="text-center">
+            {{ order?.order?.address?.region?.governorate?.title_en ?? 'N/A' }}
+          </td>
+          <td [title]="order?.order?.address?.region?.title_en ?? 'N/A'" class="text-center text-wrap word-break">
+            {{ order?.order?.address?.region?.title_en ?? 'N/A' }}
+          </td>
+          <td [title]="order?.order?.address?.address ?? 'N/A'" class="text-center text-wrap word-break">
+            {{ order?.order?.address?.address ?? 'N/A' }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
   }
   <!-- Address Note -->
   @if (order?.order?.address?.note) {
-    <p-card header="Address Note" styleClass="shadow-lg border">
-      <p-table [value]="[order.order]" responsiveLayout="scroll">
-        <ng-template pTemplate="header">
-          <tr>
-            <th class="text-center">Address Note</th>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-ord>
-          <tr>
-            <td class="text-center text-wrap">{{ ord?.address?.note }}</td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </p-card>
+  <p-card header="Address Note" styleClass="shadow-lg border">
+    <p-table [value]="[order.order]" responsiveLayout="scroll">
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="text-center">Address Note</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-ord>
+        <tr>
+          <td class="text-center text-wrap">{{ ord?.address?.note }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
   }
   <!-- Promo Details -->
   @if (order?.order?.promo_code) {
@@ -374,7 +363,8 @@
 
         <div class="flex justify-between items-center text-sm py-1">
           <span class="font-medium text-gray-600">Payment Method:</span>
-          <span [class]="getPaymentMethodClass(order?.order?.payment_method)">{{ getPaymentMethodLabel(order?.order?.payment_method) }}</span>
+          <span [class]="getPaymentMethodClass(order?.order?.payment_method)">{{
+            getPaymentMethodLabel(order?.order?.payment_method) }}</span>
         </div>
 
         <div class="flex justify-between items-center text-base py-2 border-t border-b border-gray-300 my-1 font-bold">
@@ -403,30 +393,30 @@
       <strong>Payment Method:</strong> {{ getPaymentMethodLabel(order?.order?.payment_method) }}
     </p>
     @if (order?.order?.address?.address) {
-      <p><strong>Full Address:</strong> {{ order.order.address.address }}</p>
+    <p><strong>Full Address:</strong> {{ order.order.address.address }}</p>
     }
     @if (order?.order?.address?.note) {
-      <p><strong>Address Note:</strong> {{ order.order.address.note }}</p>
+    <p><strong>Address Note:</strong> {{ order.order.address.note }}</p>
     }
     @if (order?.order?.address?.region?.title_en) {
-      <p>
-        <strong>sub Address:</strong> {{ order.order.address.region.title_en }}
-      </p>
+    <p>
+      <strong>sub Address:</strong> {{ order.order.address.region.title_en }}
+    </p>
     }
     @if (order?.order?.address?.region?.governorate?.title_en) {
-      <p>
-        <strong>City:</strong>
-        {{ order.order.address.region.governorate.title_en }}
-      </p>
+    <p>
+      <strong>City:</strong>
+      {{ order.order.address.region.governorate.title_en }}
+    </p>
     }
     @if (order?.order?.address?.type) {
-      <p><strong>Address Type:</strong> {{ order.order.address.type }}</p>
+    <p><strong>Address Type:</strong> {{ order.order.address.type }}</p>
     }
     @if (order?.order?.note) {
-      <p><strong>Order Note:</strong> {{ order.order.note }}</p>
+    <p><strong>Order Note:</strong> {{ order.order.note }}</p>
     }
     @if (order?.order?.user?.phone) {
-      <p><strong>phone number:</strong> {{ order.order.user.phone }}</p>
+    <p><strong>phone number:</strong> {{ order.order.user.phone }}</p>
     }
 
     <p><strong>Status:</strong> {{ order?.order?.status }}</p>

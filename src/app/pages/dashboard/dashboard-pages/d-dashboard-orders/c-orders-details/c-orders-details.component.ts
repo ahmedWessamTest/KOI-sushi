@@ -142,32 +142,79 @@ export class COrdersDetailsComponent {
     this.groupedCombos = [];
     if (!this.order?.order?.items) return;
 
+    // Map offers from order.offers by combo_group_id or combo_offer_id
+    const offersList: any[] = this.order?.order?.offers || [];
+    const offersMap = new Map<string | number, any>();
+    offersList.forEach((offer) => {
+      if (offer?.combo_group_id) {
+        offersMap.set(String(offer.combo_group_id), offer);
+      }
+      if (offer?.combo_offer_id) {
+        offersMap.set(`offer_${offer.combo_offer_id}`, offer);
+      }
+    });
+
     const comboMap = new Map<string | number, GroupedCombo>();
 
     this.order.order.items.forEach((item) => {
       if (item.combo_offer) {
         const groupKey = item.combo_group_id || item.combo_offer_id || item.id;
+        const matchingOffer =
+          offersMap.get(String(item.combo_group_id)) ||
+          offersMap.get(`offer_${item.combo_offer_id}`);
 
         if (!comboMap.has(groupKey)) {
           const comboDetail = item.combo_offer.combo;
           const offerable = item.combo_offer.offerable;
 
+          // Resolve combo price with fallbacks:
+          // 1. matchingOffer.price / tax_base
+          // 2. item.offer_value (when offer_applied is true)
+          // 3. item.price
+          // 4. comboDetail.price
+          let resolvedPrice = 0;
+          if (matchingOffer?.price) {
+            resolvedPrice = parseFloat(matchingOffer.price);
+          } else if (matchingOffer?.tax_base) {
+            resolvedPrice = parseFloat(matchingOffer.tax_base);
+          } else if (item.offer_value && parseFloat(item.offer_value) > 0) {
+            resolvedPrice = parseFloat(item.offer_value);
+          } else if (parseFloat(item.price || '0') > 0) {
+            resolvedPrice = parseFloat(item.price);
+          } else if (comboDetail?.price) {
+            resolvedPrice = parseFloat(comboDetail.price);
+          }
+
           comboMap.set(groupKey, {
             combo_group_id: groupKey,
             combo_offer_id: item.combo_offer_id,
-            title_en: comboDetail?.title_en || 'Combo',
-            pieces: comboDetail?.pieces || 0,
-            price: 0,
-            offer_title: offerable?.title_en || offerable?.title_ar || '',
+            title_en:
+              comboDetail?.title_en ||
+              matchingOffer?.combo_title ||
+              'Combo',
+            pieces:
+              matchingOffer?.pieces ||
+              comboDetail?.pieces ||
+              0,
+            price: resolvedPrice,
+            offer_title:
+              offerable?.title_en ||
+              matchingOffer?.offer_title ||
+              offerable?.title_ar ||
+              '',
             items: [],
           });
         }
 
         const group = comboMap.get(groupKey)!;
 
-        const itemPrice = parseFloat(item.price || '0');
-        if (itemPrice > 0) {
-          group.price = itemPrice;
+        // If price is still 0, check this item's offer_value or price
+        if (group.price === 0) {
+          if (item.offer_value && parseFloat(item.offer_value) > 0) {
+            group.price = parseFloat(item.offer_value);
+          } else if (parseFloat(item.price || '0') > 0) {
+            group.price = parseFloat(item.price);
+          }
         }
 
         group.items.push({
@@ -186,26 +233,63 @@ export class COrdersDetailsComponent {
     this.totalComboSavings = 0;
     if (!this.order?.order?.items) return;
 
+    const offersList: any[] = this.order?.order?.offers || [];
+    const offersMap = new Map<string | number, any>();
+    offersList.forEach((offer) => {
+      if (offer?.combo_group_id) {
+        offersMap.set(String(offer.combo_group_id), offer);
+      }
+      if (offer?.combo_offer_id) {
+        offersMap.set(`offer_${offer.combo_offer_id}`, offer);
+      }
+    });
+
     const comboMap = new Map<string | number, CartDisplayGroup>();
     const nonComboItems: Item[] = [];
 
     this.order.order.items.forEach((item) => {
       if (item.combo_offer) {
         const groupKey = item.combo_group_id || item.combo_offer_id || item.id;
+        const matchingOffer =
+          offersMap.get(String(item.combo_group_id)) ||
+          offersMap.get(`offer_${item.combo_offer_id}`);
 
         if (!comboMap.has(groupKey)) {
           const comboDetail = item.combo_offer.combo;
           const offerable = item.combo_offer.offerable;
 
+          let resolvedPrice = 0;
+          if (matchingOffer?.price) {
+            resolvedPrice = parseFloat(matchingOffer.price);
+          } else if (matchingOffer?.tax_base) {
+            resolvedPrice = parseFloat(matchingOffer.tax_base);
+          } else if (item.offer_value && parseFloat(item.offer_value) > 0) {
+            resolvedPrice = parseFloat(item.offer_value);
+          } else if (parseFloat(item.price || '0') > 0) {
+            resolvedPrice = parseFloat(item.price);
+          } else if (comboDetail?.price) {
+            resolvedPrice = parseFloat(comboDetail.price);
+          }
+
           comboMap.set(groupKey, {
             isCombo: true,
             combo_group_id: groupKey,
-            combo_title: comboDetail?.title_en || 'Combo',
-            pieces: comboDetail?.pieces || 0,
-            combo_price: 0,
+            combo_title:
+              comboDetail?.title_en ||
+              matchingOffer?.combo_title ||
+              'Combo',
+            pieces:
+              matchingOffer?.pieces ||
+              comboDetail?.pieces ||
+              0,
+            combo_price: resolvedPrice,
             original_items_total: 0,
             combo_savings: 0,
-            offer_title: offerable?.title_en || offerable?.title_ar || '',
+            offer_title:
+              offerable?.title_en ||
+              matchingOffer?.offer_title ||
+              offerable?.title_ar ||
+              '',
             items: [],
           });
         }
@@ -213,9 +297,12 @@ export class COrdersDetailsComponent {
         const group = comboMap.get(groupKey)!;
         group.items.push(item);
 
-        const itemPrice = parseFloat(item.price || '0');
-        if (itemPrice > 0) {
-          group.combo_price = itemPrice;
+        if (group.combo_price === 0) {
+          if (item.offer_value && parseFloat(item.offer_value) > 0) {
+            group.combo_price = parseFloat(item.offer_value);
+          } else if (parseFloat(item.price || '0') > 0) {
+            group.combo_price = parseFloat(item.price);
+          }
         }
 
         const optionPrice = parseFloat(
