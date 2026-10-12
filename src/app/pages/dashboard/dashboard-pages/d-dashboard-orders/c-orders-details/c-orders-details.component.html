@@ -17,6 +17,7 @@
           <th class="text-center">ID</th>
           <th class="text-center">Name</th>
           <th class="text-center">Phone</th>
+          <th class="text-center">Address Phone</th>
           <th class="text-center">Email</th>
         </tr>
       </ng-template>
@@ -25,6 +26,7 @@
           <td class="text-center">{{ user?.id ?? 'N/A' }}</td>
           <td class="text-center">{{ user?.name ?? 'N/A' }}</td>
           <td class="text-center">{{ user?.phone ?? 'N/A' }}</td>
+          <td class="text-center">{{ order?.order?.address?.phone_primary ?? 'N/A' }}</td>
           <td class="text-center">
             {{ user?.email ?? 'N/A' }}
           </td>
@@ -93,6 +95,7 @@
           <th class="text-center">City</th>
           <th class="text-center">Area</th>
           <th class="text-center">Address Info</th>
+          <th class="text-center">Address Phone</th>
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-user>
@@ -105,6 +108,9 @@
           </td>
           <td [title]="order?.order?.address?.address ?? 'N/A'" class="text-center text-wrap word-break">
             {{ order?.order?.address?.address ?? 'N/A' }}
+          </td>
+          <td class="text-center">
+            {{ order?.order?.address?.phone_primary ?? 'N/A' }}
           </td>
         </tr>
       </ng-template>
@@ -417,6 +423,9 @@
     }
     @if (order?.order?.user?.phone) {
     <p><strong>phone number:</strong> {{ order.order.user.phone }}</p>
+    }
+    @if (order?.order?.address?.phone_primary) {
+    <p><strong>Address Phone:</strong> {{ order.order.address.phone_primary }}</p>
     }
 
     <p><strong>Status:</strong> {{ order?.order?.status }}</p>

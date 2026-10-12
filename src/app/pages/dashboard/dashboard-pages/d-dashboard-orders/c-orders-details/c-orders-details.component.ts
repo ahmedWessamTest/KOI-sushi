@@ -112,7 +112,7 @@ export class COrdersDetailsComponent {
     this.isHaveCombo = this.groupedCombos.length > 0;
 
     const userPhone = this.order?.order?.user?.phone;
-    const addressPhone = this.order?.order?.user?.phone;
+    const addressPhone = this.order?.order?.address?.phone_primary;
 
     if (userPhone && addressPhone) {
       this.userPhones =
