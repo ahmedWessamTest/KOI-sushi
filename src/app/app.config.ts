@@ -17,12 +17,6 @@ import {
 import { provideClientHydration } from '@angular/platform-browser';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
-import {
-  provideShareButtonsOptions,
-  SharerMethods,
-  withConfig,
-} from 'ngx-sharebuttons';
-import { shareIcons } from 'ngx-sharebuttons/icons';
 import { provideToastr } from 'ngx-toastr';
 import { MessageService } from 'primeng/api';
 import { routes } from './app.routes';
@@ -62,13 +56,6 @@ export const appConfig: ApplicationConfig = {
     ),
 
     importProvidersFrom([NgxDaterangepickerMd.forRoot()]),
-    provideShareButtonsOptions(
-      shareIcons(),
-      withConfig({
-        debug: true,
-        sharerMethod: SharerMethods.Anchor,
-      })
-    ),
     {
       provide: IMAGE_CONFIG,
       useValue: {

@@ -104,67 +104,7 @@ export const routes: Routes = [
               description: 'Dashboard Page',
             },
             children: [
-              {
-                path: 'boxes',
-                loadComponent: () =>
-                  import('./pages/dashboard/dashboard-pages/b-dashboard-offers/a-hot-boxes-offers/a-hot-boxes-offers.component').then(
-                    (c) => c.AHotBoxesOffersComponent,
-                  ),
-                data: {
-                  title: 'KOI Sushi',
-                  description: 'Dashboard Page',
-                },
-                children: [
-                  { path: '', redirectTo: 'boxes-index', pathMatch: 'full' },
-                  {
-                    path: 'boxes-index',
-                    loadComponent: () =>
-                      import('./pages/dashboard/dashboard-pages/b-dashboard-offers/a-hot-boxes-offers/a-hot-boxes-all/a-hot-boxes-all.component').then(
-                        (c) => c.AHotBoxesAllComponent,
-                      ),
-                    data: {
-                      title: 'KOI Sushi',
-                      description: 'Dashboard Page',
-                    },
-                  },
-                  {
-                    path: 'boxes-details/:id',
-                    resolve: { boxes: hotBoxesDetailsResolver },
-                    runGuardsAndResolvers: 'always',
-                    loadComponent: () =>
-                      import('./pages/dashboard/dashboard-pages/b-dashboard-offers/a-hot-boxes-offers/b-hot-boxes-details/b-hot-boxes-details.component').then(
-                        (c) => c.BHotBoxesDetailsComponent,
-                      ),
-                    data: {
-                      title: 'KOI Sushi',
-                      description: 'Dashboard Page',
-                    },
-                  },
-                  {
-                    path: 'boxes-add',
-                    loadComponent: () =>
-                      import('./pages/dashboard/dashboard-pages/b-dashboard-offers/a-hot-boxes-offers/c-hot-boxes-add/c-hot-boxes-add.component').then(
-                        (c) => c.CHotBoxesAddComponent,
-                      ),
-                    data: {
-                      title: 'KOI Sushi',
-                      description: 'Dashboard Page',
-                    },
-                  },
-                  {
-                    path: 'boxes-edit/:id',
-                    resolve: { boxes: hotBoxesDetailsResolver },
-                    loadComponent: () =>
-                      import('./pages/dashboard/dashboard-pages/b-dashboard-offers/a-hot-boxes-offers/c-hot-boxes-add/c-hot-boxes-add.component').then(
-                        (c) => c.CHotBoxesAddComponent,
-                      ),
-                    data: {
-                      title: 'KOI Sushi',
-                      description: 'Dashboard Page',
-                    },
-                  },
-                ],
-              },
+
               // {
               //   path: 'combo',
               //   loadComponent: () =>
