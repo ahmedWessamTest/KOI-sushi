@@ -1,0 +1,309 @@
+@if (Statics()) {
+<section class="hourly-analytics mt-6 mb-6">
+  <!-- Section Header -->
+  <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+    <div>
+      <h3 class="text-2xl font-semibold m-0 flex items-center gap-2 text-slate-800">
+        <i class="pi pi-clock text-blue-600"></i>
+        Hourly Orders &amp; Revenue Analytics
+      </h3>
+      <p class="text-sm text-gray-500 mt-1 mb-0">
+        24-hour demand distribution, peak rush window, shift share, and hourly average order value.
+      </p>
+    </div>
+
+    @if (hasHourlyData()) {
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Metric View Switcher -->
+      <div class="hourly-segmented" role="group" aria-label="Hourly chart metric mode">
+        <button type="button" class="hourly-segmented__btn"
+          [class.hourly-segmented__btn--active]="chartMode() === 'combined'"
+          (click)="setChartMode('combined')">
+          Combined
+        </button>
+        <button type="button" class="hourly-segmented__btn"
+          [class.hourly-segmented__btn--active]="chartMode() === 'orders'"
+          (click)="setChartMode('orders')">
+          Orders
+        </button>
+        <button type="button" class="hourly-segmented__btn"
+          [class.hourly-segmented__btn--active]="chartMode() === 'revenue'"
+          (click)="setChartMode('revenue')">
+          Revenue
+        </button>
+      </div>
+
+      <!-- Active Hours Only Toggle -->
+      <button type="button" class="hourly-filter-pill"
+        [class.hourly-filter-pill--active]="activeHoursOnlyChart()"
+        (click)="toggleActiveHoursChart()">
+        <i class="pi" [ngClass]="activeHoursOnlyChart() ? 'pi-filter-fill' : 'pi-filter'"></i>
+        {{ activeHoursOnlyChart() ? 'Active Hours Only' : 'All 24 Hours' }}
+      </button>
+    </div>
+    }
+  </div>
+
+  <!-- Executive KPI Summary Strip -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
+    <!-- Peak Hour Card (Highlighted) -->
+    <p-card styleClass="hourly-kpi-card hourly-kpi-card--peak h-full">
+      <div class="flex justify-between items-start gap-2">
+        <div>
+          <span class="hourly-kpi-card__label text-amber-700">
+            <i class="pi pi-star-fill text-xs mr-1"></i>
+            Peak Order Hour
+          </span>
+          <div class="hourly-kpi-card__value text-amber-900">
+            {{ hasHourlyData() ? summaryMetrics().peakHourDisplay : '—' }}
+          </div>
+          @if (hasHourlyData()) {
+          <div class="hourly-kpi-card__sub text-amber-800">
+            {{ summaryMetrics().maxOrdersInHour }} orders · {{ summaryMetrics().peakOrdersSharePct | number : '1.1-1' }}% of day
+          </div>
+          } @else {
+          <div class="hourly-kpi-card__sub text-gray-400">No peak recorded</div>
+          }
+        </div>
+        <span class="hourly-kpi-icon hourly-kpi-icon--peak">
+          <i class="pi pi-bolt"></i>
+        </span>
+      </div>
+    </p-card>
+
+    <!-- Total Hourly Orders & Active Hours -->
+    <p-card styleClass="hourly-kpi-card h-full">
+      <div class="flex justify-between items-start gap-2">
+        <div>
+          <span class="hourly-kpi-card__label">Hourly Orders</span>
+          <div class="hourly-kpi-card__value">{{ summaryMetrics().totalOrders }}</div>
+          <div class="hourly-kpi-card__sub">
+            {{ summaryMetrics().activeHoursCount }} / {{ summaryMetrics().totalHoursCount }} active hours
+            @if (hasHourlyData()) {
+            · {{ summaryMetrics().avgOrdersPerActiveHour | number : '1.1-1' }}/hr avg
+            }
+          </div>
+        </div>
+        <span class="hourly-kpi-icon hourly-kpi-icon--blue">
+          <i class="pi pi-shopping-bag"></i>
+        </span>
+      </div>
+    </p-card>
+
+    <!-- Total Hourly Revenue & AOV -->
+    <p-card styleClass="hourly-kpi-card h-full">
+      <div class="flex justify-between items-start gap-2">
+        <div>
+          <span class="hourly-kpi-card__label">Hourly Revenue</span>
+          <div class="hourly-kpi-card__value">
+            {{ summaryMetrics().totalRevenue | currency : 'EGP ' : 'symbol' : '1.2-2' }}
+          </div>
+          <div class="hourly-kpi-card__sub">
+            Avg. Order Value:
+            <strong>{{ summaryMetrics().avgOrderValue | currency : 'EGP ' : 'symbol' : '1.2-2' }}</strong>
+          </div>
+        </div>
+        <span class="hourly-kpi-icon hourly-kpi-icon--green">
+          <i class="pi pi-wallet"></i>
+        </span>
+      </div>
+    </p-card>
+
+    <!-- Peak Hour Revenue Concentration -->
+    <p-card styleClass="hourly-kpi-card h-full">
+      <div class="flex justify-between items-start gap-2">
+        <div>
+          <span class="hourly-kpi-card__label">Peak Hour Revenue</span>
+          <div class="hourly-kpi-card__value">
+            {{ summaryMetrics().peakOrdersRevenue | currency : 'EGP ' : 'symbol' : '1.2-2' }}
+          </div>
+          @if (hasHourlyData()) {
+          <div class="hourly-kpi-card__sub">
+            {{ summaryMetrics().peakRevenueSharePct | number : '1.1-1' }}% of daily revenue
+            @if (summaryMetrics().peakRevenueRow && !summaryMetrics().peakRevenueRow!.isHighlighted) {
+            · Top rev: {{ summaryMetrics().peakRevenueRow!.shortLabel }}
+            }
+          </div>
+          } @else {
+          <div class="hourly-kpi-card__sub text-gray-400">No revenue recorded</div>
+          }
+        </div>
+        <span class="hourly-kpi-icon hourly-kpi-icon--purple">
+          <i class="pi pi-chart-line"></i>
+        </span>
+      </div>
+    </p-card>
+  </div>
+
+  <!-- Main 24-Hour Chart Card -->
+  <p-card styleClass="mb-4">
+    <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+      <div>
+        <h4 class="text-lg font-semibold m-0 text-slate-800">Hourly Demand &amp; Revenue Curve</h4>
+        <p class="text-xs text-gray-500 mt-1 mb-0">
+          Amber bar highlights the peak order hour(s). Hover any time slot for share % and average order value.
+        </p>
+      </div>
+      @if (hasHourlyData()) {
+      <div class="flex items-center gap-3 text-xs text-slate-600">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="hourly-legend-dot hourly-legend-dot--peak"></span>
+          Peak Hour
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="hourly-legend-dot"
+            [class.hourly-legend-dot--revenue]="chartMode() === 'revenue'"
+            [class.hourly-legend-dot--normal]="chartMode() !== 'revenue'"></span>
+          Regular Hour
+        </span>
+        @if (chartMode() === 'combined') {
+        <span class="inline-flex items-center gap-1.5">
+          <span class="hourly-legend-dot hourly-legend-dot--revenue"></span>
+          Revenue (EGP)
+        </span>
+        }
+      </div>
+      }
+    </div>
+
+    @if (hasHourlyData()) {
+    <div class="hourly-chart-wrapper">
+      <p-chart type="bar" [data]="chartData()" [options]="chartOptions()" height="360px"></p-chart>
+    </div>
+    } @else {
+    <div class="hourly-empty-diagram">
+      <svg class="hourly-empty-diagram__svg" viewBox="0 0 140 100" fill="none" aria-hidden="true">
+        <line x1="16" y1="84" x2="124" y2="84" stroke="#94A3B8" stroke-width="3" stroke-linecap="round" />
+        <rect x="24" y="62" width="14" height="22" rx="3" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1.5" />
+        <rect x="46" y="48" width="14" height="36" rx="3" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1.5" />
+        <rect x="68" y="30" width="14" height="54" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4 3" />
+        <rect x="90" y="54" width="14" height="30" rx="3" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1.5" />
+        <rect x="112" y="68" width="10" height="16" rx="3" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1.5" />
+      </svg>
+      <p class="hourly-empty-diagram__title">No Hourly Orders Data Available</p>
+      <p class="hourly-empty-diagram__subtitle">
+        There are no orders recorded across the 24-hour timeline for the selected period.
+      </p>
+    </div>
+    }
+  </p-card>
+
+  @if (hasHourlyData()) {
+  <!-- Daypart (Shift) Breakdown + Hourly Detail Table -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <!-- Daypart Breakdown (4 columns) -->
+    <div class="lg:col-span-4">
+      <p-card styleClass="h-full">
+        <h4 class="text-lg font-semibold mt-0 mb-1 text-slate-800">Shift / Daypart Distribution</h4>
+        <p class="text-xs text-gray-500 mt-0 mb-4">Order &amp; revenue concentration across operational shifts.</p>
+
+        <div class="flex flex-col gap-3">
+          @for (part of dayparts(); track part.id) {
+          <div class="daypart-item" [class.daypart-item--top]="part.isTopDaypart">
+            <div class="flex justify-between items-center mb-1">
+              <div class="flex items-center gap-2">
+                <i class="pi text-sm" [ngClass]="part.icon"
+                  [class.text-amber-600]="part.isTopDaypart"
+                  [class.text-slate-500]="!part.isTopDaypart"></i>
+                <span class="font-semibold text-sm text-slate-800">{{ part.name }}</span>
+                <span class="text-xs text-slate-400">{{ part.rangeLabel }}</span>
+              </div>
+              @if (part.isTopDaypart) {
+              <span class="peak-badge">Top Shift</span>
+              }
+            </div>
+
+            <div class="daypart-bar">
+              <div class="daypart-bar__fill" [class.daypart-bar__fill--top]="part.isTopDaypart"
+                [style.width.%]="part.orderSharePct"></div>
+            </div>
+
+            <div class="flex justify-between items-center text-xs text-slate-600 mt-1.5">
+              <span><strong>{{ part.ordersCount }}</strong> orders ({{ part.orderSharePct | number : '1.1-1' }}%)</span>
+              <span>{{ part.revenue | currency : 'EGP ' : 'symbol' : '1.2-2' }}</span>
+            </div>
+          </div>
+          }
+        </div>
+      </p-card>
+    </div>
+
+    <!-- Hourly Breakdown Table (8 columns) -->
+    <div class="lg:col-span-8">
+      <p-card styleClass="h-full">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+          <div>
+            <h4 class="text-lg font-semibold m-0 text-slate-800">Hourly Breakdown</h4>
+            <p class="text-xs text-gray-500 mt-1 mb-0">
+              Showing {{ displayedTableRows().length }} of {{ summaryMetrics().totalHoursCount }} hours
+            </p>
+          </div>
+
+          <button type="button" class="hourly-filter-pill"
+            [class.hourly-filter-pill--active]="showAllHoursInTable()"
+            (click)="toggleTableHoursScope()">
+            {{ showAllHoursInTable() ? 'Show Active Hours Only' : 'Show All 24 Hours' }}
+          </button>
+        </div>
+
+        <div class="hourly-table-wrap">
+          <table class="hourly-table">
+            <thead>
+              <tr>
+                <th>Time Slot</th>
+                <th class="text-right">Orders</th>
+                <th>Order Share</th>
+                <th class="text-right">Revenue</th>
+                <th class="text-right">Avg. Order Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of displayedTableRows(); track row.hour) {
+              <tr [class.hourly-table__row--peak]="row.isHighlighted"
+                [class.hourly-table__row--empty]="row.ordersCount === 0">
+                <td>
+                  <div class="flex items-center gap-2">
+                    <span class="font-medium text-slate-800">{{ row.label }}</span>
+                    @if (row.isHighlighted) {
+                    <span class="peak-badge">
+                      <i class="pi pi-star-fill text-[10px]"></i>
+                      Peak
+                    </span>
+                    }
+                  </div>
+                </td>
+                <td class="text-right font-semibold" [class.text-amber-800]="row.isHighlighted">
+                  {{ row.ordersCount }}
+                </td>
+                <td>
+                  <div class="flex items-center gap-2">
+                    <div class="share-track">
+                      <div class="share-track__fill" [class.share-track__fill--peak]="row.isHighlighted"
+                        [style.width.%]="row.orderSharePct"></div>
+                    </div>
+                    <span class="text-xs text-slate-500 w-11 text-right">
+                      {{ row.orderSharePct | number : '1.1-1' }}%
+                    </span>
+                  </div>
+                </td>
+                <td class="text-right font-medium text-slate-700">
+                  {{ row.totalAmount | currency : 'EGP ' : 'symbol' : '1.2-2' }}
+                </td>
+                <td class="text-right text-slate-600">
+                  @if (row.ordersCount > 0) {
+                  {{ row.avgOrderValue | currency : 'EGP ' : 'symbol' : '1.2-2' }}
+                  } @else {
+                  <span class="text-slate-400">—</span>
+                  }
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </p-card>
+    </div>
+  </div>
+  }
+</section>
+}

@@ -16,6 +16,7 @@ import { finalize } from "rxjs";
 import { ISuperAdminResponse } from "../../../../../core/Interfaces/m-home/IHomeStatics";
 import { HomeService } from "../../../../../core/services/m-home-statics/home.service";
 import { ChartsComponent } from "../charts/charts.component";
+import { HourlyAnalyticsComponent } from "../hourly-analytics/hourly-analytics.component";
 
 dayjs.extend(isBetween);
 dayjs.extend(customParseFormat);
@@ -33,6 +34,7 @@ dayjs.extend(customParseFormat);
     FormsModule,
     NgxDaterangepickerMd,
     ChartsComponent,
+    HourlyAnalyticsComponent,
   ],
   templateUrl: "./branch-details.component.html",
   styleUrl: "./branch-details.component.scss",
