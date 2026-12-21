@@ -1,1 +1,41 @@
+.empty-diagram {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem 1.5rem;
+  border-radius: 0.75rem;
+  background-color: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  color: #64748b;
 
+  &--pie {
+    min-height: 300px;
+  }
+
+  &--bar {
+    height: 500px;
+  }
+
+  &__svg {
+    width: 88px;
+    height: 88px;
+    margin-bottom: 1rem;
+  }
+
+  &__title {
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  &__subtitle {
+    margin: 0;
+    max-width: 280px;
+    font-size: 0.875rem;
+    color: #94a3b8;
+  }
+}

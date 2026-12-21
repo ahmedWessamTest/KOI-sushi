@@ -127,7 +127,14 @@
       </div>
     }
     <!-- Submit Button -->
-    <div class="col-span-2 flex justify-end mt-4">
+    <div class="col-span-2 flex justify-end gap-3 mt-4">
+      <button
+        type="button"
+        icon="pi pi-times"
+        pButton
+        label="Cancel"
+        class="p-button-text"
+        routerLink="/dashboard/offers/promo-codes"></button>
       <p-button label="{{ isEditing ? 'Update Voucher' : 'Create Voucher' }}" icon="pi pi-save" type="submit"
         class="btn-main" styleClass="p-button-primary"></p-button>
     </div>

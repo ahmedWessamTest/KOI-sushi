@@ -8,7 +8,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -54,6 +54,7 @@ import { CategoriesService } from '../../../../../../core/services/h-category/ca
     MultiSelectModule,
     CalendarModule,
     FileUploadModule,
+    RouterLink,
   ],
   templateUrl: './b-voucher-id.component.html',
   styleUrl: './b-voucher-id.component.scss',

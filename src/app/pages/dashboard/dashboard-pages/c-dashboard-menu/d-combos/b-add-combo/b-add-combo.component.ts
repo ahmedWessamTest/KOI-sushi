@@ -151,10 +151,7 @@ export class BAddComboComponent {
     this.comboCategoryArray.controls.forEach((control: FormGroup) => {
       const limitControl = control.get('limit');
       if (limitControl) {
-        limitControl.setValidators([
-          Validators.required,
-          Validators.max(piecesCount),
-        ]);
+        limitControl.setValidators([Validators.max(piecesCount)]);
         limitControl.updateValueAndValidity();
       }
     });
@@ -187,11 +184,16 @@ export class BAddComboComponent {
 
     const payload = {
       ...formValue,
-      combo_categories: formValue.combo_categories.map((cat: any) => ({
-        category_id: cat.category_id,
-        limit: Number(cat.limit),
-        combo_category_excludes: cat.combo_category_excludes, // مصفوفة الـ IDs
-      })),
+      combo_categories: formValue.combo_categories.map((cat: any) => {
+        const category: any = {
+          category_id: cat.category_id,
+          combo_category_excludes: cat.combo_category_excludes, // مصفوفة الـ IDs
+        };
+        if (cat.limit !== null && cat.limit !== undefined && cat.limit !== '') {
+          category.limit = Number(cat.limit);
+        }
+        return category;
+      }),
     };
 
     const request =
@@ -226,10 +228,7 @@ export class BAddComboComponent {
     const pieces = this.submitForm.get('pieces')?.value || '';
     const group = this.fb.group({
       category_id: [null, Validators.required],
-      limit: [
-        pieces,
-        [Validators.required, Validators.max(Number(pieces) || 0)],
-      ],
+      limit: [pieces, [Validators.max(Number(pieces) || 0)]],
       combo_category_excludes: [[]],
     });
 

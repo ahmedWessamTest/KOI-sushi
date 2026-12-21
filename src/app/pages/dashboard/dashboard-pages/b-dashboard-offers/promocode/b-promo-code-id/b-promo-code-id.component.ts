@@ -9,7 +9,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { Category } from '../../../../../../core/Interfaces/d-products/IGetProductsCategories';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -53,6 +53,7 @@ import { Product } from '../../../../../../core/Interfaces/b-combo/IGetAllComboP
     OnlyNumberDirective,
     MultiSelectModule,
     CalendarModule,
+    RouterLink,
   ],
   templateUrl: './b-promo-code-id.component.html',
   styleUrl: './b-promo-code-id.component.scss',

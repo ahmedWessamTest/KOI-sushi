@@ -2,18 +2,19 @@
 <!-- Top Section: Header & Filter -->
 <div class="flex justify-between items-center flex-wrap mb-4">
   <div class="flex items-center gap-3">
-    <button (click)="goBack()" class="p-button-rounded p-button-text p-button-plain hover:bg-gray-100 p-2 rounded-full transition" title="Back to Dashboard">
+    <button (click)="goBack()"
+      class="p-button-rounded p-button-text p-button-plain hover:bg-gray-100 p-2 rounded-full transition"
+      title="Back to Dashboard">
       <i class="pi pi-arrow-left text-xl"></i>
     </button>
-    <h2 class="text-3xl font-semibold mb-0 flex items-center">
+    <h2 class="text-3xl font-semibold mb-0 flex items-center mt-0">
       Branch Details: <span class="ml-2 text-blue-600">{{ branchName }}</span>
     </h2>
   </div>
 
   <div class="relative inline-block">
     <!-- Filter Button -->
-    <button
-      (click)="toggleDropdown()"
+    <button (click)="toggleDropdown()"
       class="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md shadow-md hover:bg-blue-700 transition">
       <i class="pi pi-calendar"></i>
       Filter
@@ -23,16 +24,11 @@
     <div *ngIf="isDropdownOpen" class="absolute left-auto right-0 mt-2 w-96 p-4 flex flex-nowrap z-50">
       <!-- Right: Date Picker -->
       <div class="flex flex-col flex-1 pl-4 date-picker">
-        <ngx-daterangepicker-material
-          [autoApply]="true"
-          [linkedCalendars]="true"
-          [alwaysShowCalendars]="true"
-          [ranges]="datePresets"
-          (choosedDate)="onDateSelected($event)">
+        <ngx-daterangepicker-material [autoApply]="true" [linkedCalendars]="true" [alwaysShowCalendars]="true"
+          [ranges]="datePresets" (choosedDate)="onDateSelected($event)">
         </ngx-daterangepicker-material>
 
-        <button
-          (click)="applyFilter()"
+        <button (click)="applyFilter()"
           class="mt-3 bg-blue-500 text-white px-4 py-2 rounded-md shadow-md hover:bg-blue-600 transition">
           Apply
         </button>

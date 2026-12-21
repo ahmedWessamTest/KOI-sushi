@@ -1,0 +1,310 @@
+{
+    "totalOrders": 14,
+    "totalDelivered": 6,
+    "totalCancelled": 4,
+    "totalPending": 4,
+    "totalOrdersMoney": 9038.3,
+    "totalDeliveredMoney": 4955.34,
+    "totalCancelledMoney": 3486.72,
+    "totalPendingMoney": 596.24,
+    "peak_hour": {
+        "hour": "13:00:00",
+        "orders_count": 5
+    },
+    "hourly_orders": [
+        {
+            "hour": 0,
+            "from": "00:00",
+            "to": "01:00",
+            "label": "00:00 - 01:00",
+            "orders_count": 0,
+            "total_amount": 0,
+            "is_highlighted": false
+        },
+        {
+            "hour": 1,
+            "from": "01:00",
+            "to": "02:00",
+            "label": "01:00 - 02:00",
+            "orders_count": 0,
+            "total_amount": 0,
+            "is_highlighted": false
+        },
+        {
+            "hour": 2,
+            "from": "02:00",
+            "to": "03:00",
+            "label": "02:00 - 03:00",
+            "orders_count": 0,
+            "total_amount": 0,
+            "is_highlighted": false
+        },
+        {
+            "hour": 3,
+            "from": "03:00",
+            "to": "04:00",
+            "label": "03:00 - 04:00",
+            "orders_count": 0,
+            "total_amount": 0,
+            "is_highlighted": false
+        },
+        {
+            "hour": 4,
+            "from": "04:00",
+            "to": "05:00",
+            "label": "04:00 - 05:00",
+            "orders_count": 0,
+            "total_amount": 0,
+            "is_highlighted": false
+        },
+        {
+            "hour": 5,
+            "from": "05:00",
+            "to": "06:00",
+            "label": "05:00 - 06:00",
+            "orders_count": 0,
+            "total_amount": 0,
+            "is_highlighted": false
+        },
+        {
+            "hour": 6,
+            "from": "06:00",
+            "to": "07:00",
+            "label": "06:00 - 07:00",
+            "orders_count": 0,
+            "total_amount": 0,
+            "is_highlighted": false
+        },
+        {
+            "hour": 7,
+            "from": "07:00",
+            "to": "08:00",
+            "label": "07:00 - 08:00",
+            "orders_count": 0,
+            "total_amount": 0,
+            "is_highlighted": false
+        },
+        {
+            "hour": 8,
+            "from": "08:00",
+            "to": "09:00",
+            "label": "08:00 - 09:00",
+            "orders_count": 3,
+            "total_amount": 1154.7,
+            "is_highlighted": false
+        },
+        {
+            "hour": 9,
+            "from": "09:00",
+            "to": "10:00",
+            "label": "09:00 - 10:00",
+            "orders_count": 1,
+            "total_amount": 652.8,
+            "is_highlighted": false
+        },
+        {
+            "hour": 10,
+            "from": "10:00",
+            "to": "11:00",
+            "label": "10:00 - 11:00",
+            "orders_count": 0,
+            "total_amount": 0,
+            "is_highlighted": false
+        },
+        {
+            "hour": 11,
+            "from": "11:00",
+            "to": "12:00",
+            "label": "11:00 - 12:00",
+            "orders_count": 1,
+            "total_amount": 158.04,
+            "is_highlighted": false
+        },
+        {
+            "hour": 12,
+            "from": "12:00",
+            "to": "13:00",
+            "label": "12:00 - 13:00",
+            "orders_count": 3,
+            "total_amount": 438.2,
+            "is_highlighted": false
+        },
+        {
+            "hour": 13,
+            "from": "13:00",
+            "to": "14:00",
+            "label": "13:00 - 14:00",
+            "orders_count": 5,
+            "total_amount": 5282.94,
+            "is_highlighted": true
+        },
+        {
+            "hour": 14,
+            "from": "14:00",
+            "to": "15:00",
+            "label": "14:00 - 15:00",
+            "orders_count": 1,
+            "total_amount": 1351.62,
+            "is_highlighted": false
+        },
+        {
+            "hour": 15,
+            "from": "15:00",
+            "to": "16:00",
+            "label": "15:00 - 16:00",
+            "orders_count": 0,
+            "total_amount": 0,
+            "is_highlighted": false
+        },
+        {
+            "hour": 16,
+            "from": "16:00",
+            "to": "17:00",
+            "label": "16:00 - 17:00",
+            "orders_count": 0,
+            "total_amount": 0,
+            "is_highlighted": false
+        },
+        {
+            "hour": 17,
+            "from": "17:00",
+            "to": "18:00",
+            "label": "17:00 - 18:00",
+            "orders_count": 0,
+            "total_amount": 0,
+            "is_highlighted": false
+        },
+        {
+            "hour": 18,
+            "from": "18:00",
+            "to": "19:00",
+            "label": "18:00 - 19:00",
+            "orders_count": 0,
+            "total_amount": 0,
+            "is_highlighted": false
+        },
+        {
+            "hour": 19,
+            "from": "19:00",
+            "to": "20:00",
+            "label": "19:00 - 20:00",
+            "orders_count": 0,
+            "total_amount": 0,
+            "is_highlighted": false
+        },
+        {
+            "hour": 20,
+            "from": "20:00",
+            "to": "21:00",
+            "label": "20:00 - 21:00",
+            "orders_count": 0,
+            "total_amount": 0,
+            "is_highlighted": false
+        },
+        {
+            "hour": 21,
+            "from": "21:00",
+            "to": "22:00",
+            "label": "21:00 - 22:00",
+            "orders_count": 0,
+            "total_amount": 0,
+            "is_highlighted": false
+        },
+        {
+            "hour": 22,
+            "from": "22:00",
+            "to": "23:00",
+            "label": "22:00 - 23:00",
+            "orders_count": 0,
+            "total_amount": 0,
+            "is_highlighted": false
+        },
+        {
+            "hour": 23,
+            "from": "23:00",
+            "to": "00:00",
+            "label": "23:00 - 00:00",
+            "orders_count": 0,
+            "total_amount": 0,
+            "is_highlighted": false
+        }
+    ],
+    "hourly_summary": {
+        "total_orders": 14,
+        "total_amount": 9038.3,
+        "max_orders_in_hour": 5,
+        "highlighted_hours": [
+            13
+        ]
+    },
+    "branches": [
+        {
+            "id": 1,
+            "title_ar": "فرع القاهرة الجديدة",
+            "title_en": "New Cairo Branch",
+            "total_orders": 6,
+            "total_orders_money": 1314.74,
+            "delivered_orders": 2,
+            "delivered_orders_money": 769.8,
+            "cancelled_orders": 1,
+            "cancelled_orders_money": 384.9,
+            "pending_orders": 3,
+            "pending_orders_money": 160.04
+        },
+        {
+            "id": 2,
+            "title_ar": "فرع المعادي",
+            "title_en": "Maadi Branch",
+            "total_orders": 0,
+            "total_orders_money": 0,
+            "delivered_orders": 0,
+            "delivered_orders_money": 0,
+            "cancelled_orders": 0,
+            "cancelled_orders_money": 0,
+            "pending_orders": 0,
+            "pending_orders_money": 0
+        },
+        {
+            "id": 3,
+            "title_ar": "فرع الشيخ زايد",
+            "title_en": "El Sheikh Zayed Branch",
+            "total_orders": 8,
+            "total_orders_money": 7723.56,
+            "delivered_orders": 4,
+            "delivered_orders_money": 4185.54,
+            "cancelled_orders": 3,
+            "cancelled_orders_money": 3101.82,
+            "pending_orders": 1,
+            "pending_orders_money": 436.2
+        },
+        {
+            "id": 23,
+            "title_ar": "فرع الرحاب",
+            "title_en": "Al-Rahab Branch",
+            "total_orders": 0,
+            "total_orders_money": 0,
+            "delivered_orders": 0,
+            "delivered_orders_money": 0,
+            "cancelled_orders": 0,
+            "cancelled_orders_money": 0,
+            "pending_orders": 0,
+            "pending_orders_money": 0
+        },
+        {
+            "id": 24,
+            "title_ar": "هليوبوليس",
+            "title_en": "Heliopolis",
+            "total_orders": 0,
+            "total_orders_money": 0,
+            "delivered_orders": 0,
+            "delivered_orders_money": 0,
+            "cancelled_orders": 0,
+            "cancelled_orders_money": 0,
+            "pending_orders": 0,
+            "pending_orders_money": 0
+        }
+    ],
+    "usersTotal": 121,
+    "categoriesTotal": 25,
+    "productsTotal": 190
+}

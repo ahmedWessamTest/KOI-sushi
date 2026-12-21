@@ -4,38 +4,86 @@
   <!-- Delivered vs Cancelled Orders (Pie Chart) -->
   <div class="col-span-1">
     <p-card header="Total Orders Comparison" class="h-full">
+      @if (hasTotalOrdersData) {
       <p-chart type="pie" [data]="totalDeliveredData" [options]="chartOptions"></p-chart>
+      } @else {
+      <div class="empty-diagram empty-diagram--pie">
+        <svg class="empty-diagram__svg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <circle cx="60" cy="60" r="46" stroke="#CBD5E1" stroke-width="14" stroke-dasharray="6 6" />
+          <path d="M60 14 V60 L98 84" stroke="#94A3B8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <p class="empty-diagram__title">No Orders Data Available</p>
+        <p class="empty-diagram__subtitle">There are no delivered or cancelled orders for the selected period.</p>
+      </div>
+      }
     </p-card>
   </div>
 
   <!-- Delivered vs Cancelled Revenue (Pie Chart) -->
   <div class="col-span-1">
     <p-card header="Total Revenue Comparison" class="h-full">
+      @if (hasTotalRevenueData) {
       <p-chart type="pie" [data]="totalRevenueData" [options]="chartOptions"></p-chart>
+      } @else {
+      <div class="empty-diagram empty-diagram--pie">
+        <svg class="empty-diagram__svg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <circle cx="60" cy="60" r="46" stroke="#CBD5E1" stroke-width="14" stroke-dasharray="6 6" />
+          <path d="M60 14 V60 L98 84" stroke="#94A3B8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <p class="empty-diagram__title">No Revenue Data Available</p>
+        <p class="empty-diagram__subtitle">There is no revenue recorded for the selected period.</p>
+      </div>
+      }
     </p-card>
   </div>
 </div>
 
-@if (Statics()?.branches && showBarCharts()) {
+@if (showBarCharts()) {
 <!-- Second Row: Branch-specific Data Comparison -->
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
   <!-- Branch-specific Orders Data -->
   <div *ngFor="let chartData of branchOrderData" class="col-span-1 h-full">
     <p-card [header]="'Branch: ' + chartData.name" class="h-full">
+      @if (chartData.hasData) {
       <ngx-charts-bar-vertical [results]="chartData.series" [scheme]="colorScheme" [xAxis]="true" [yAxis]="true"
         [legend]="true" [showXAxisLabel]="true" [showYAxisLabel]="true" [style]="{ height: '500px' }"
         [xAxisLabel]="'Order Status'" [yAxisLabel]="'Orders Count'">
       </ngx-charts-bar-vertical>
+      } @else {
+      <div class="empty-diagram empty-diagram--bar">
+        <svg class="empty-diagram__svg" viewBox="0 0 140 100" fill="none" aria-hidden="true">
+          <line x1="16" y1="84" x2="124" y2="84" stroke="#94A3B8" stroke-width="3" stroke-linecap="round" />
+          <rect x="28" y="54" width="20" height="30" rx="4" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="2" />
+          <rect x="60" y="34" width="20" height="50" rx="4" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="2" />
+          <rect x="92" y="46" width="20" height="38" rx="4" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="2" />
+        </svg>
+        <p class="empty-diagram__title">No Orders Data Available</p>
+        <p class="empty-diagram__subtitle">No delivered or cancelled orders found for {{ chartData.name }}.</p>
+      </div>
+      }
     </p-card>
   </div>
 
   <!-- Branch-specific Revenue Data -->
   <div *ngFor="let chartData of branchRevenueData" class="col-span-1 h-full">
     <p-card [header]="'Branch: ' + chartData.name" class="h-full">
+      @if (chartData.hasData) {
       <ngx-charts-bar-vertical [results]="chartData.series" [xAxis]="true" [yAxis]="true" [scheme]="colorScheme"
         [style]="{ height: '500px' }" [legend]="true" [showXAxisLabel]="true" [showYAxisLabel]="true"
         [xAxisLabel]="'Revenue Status'" [yAxisLabel]="'Revenue (EGP)'">
       </ngx-charts-bar-vertical>
+      } @else {
+      <div class="empty-diagram empty-diagram--bar">
+        <svg class="empty-diagram__svg" viewBox="0 0 140 100" fill="none" aria-hidden="true">
+          <line x1="16" y1="84" x2="124" y2="84" stroke="#94A3B8" stroke-width="3" stroke-linecap="round" />
+          <rect x="28" y="54" width="20" height="30" rx="4" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="2" />
+          <rect x="60" y="34" width="20" height="50" rx="4" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="2" />
+          <rect x="92" y="46" width="20" height="38" rx="4" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="2" />
+        </svg>
+        <p class="empty-diagram__title">No Revenue Data Available</p>
+        <p class="empty-diagram__subtitle">No revenue data found for {{ chartData.name }}.</p>
+      </div>
+      }
     </p-card>
   </div>
 </div>
