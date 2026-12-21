@@ -74,10 +74,12 @@ export class ADashboardHomeComponent {
   }
 
   isDropdownOpen = false;
+  isDateFiltered = false;
+  activeDateRangeLabel = "";
 
   selectedRange: any = {
-    startDate: dayjs().subtract(7, "day").toDate(),
-    endDate: dayjs().toDate(),
+    startDate: dayjs().subtract(7, "day"),
+    endDate: dayjs(),
   };
 
   datePresets: any = {
@@ -104,12 +106,55 @@ export class ADashboardHomeComponent {
     this.isDropdownOpen = false; // Close dropdown after applying
     this.ngxSpinnerService.show("actionsLoader");
 
+    const labelParts = this.selectedRange?.chosenLabel?.split(" - ");
+    const firstDate =
+      labelParts?.[0] ||
+      (this.selectedRange?.startDate ? dayjs(this.selectedRange.startDate).format("YYYY-MM-DD") : undefined);
+    const secondDate =
+      labelParts?.[1] ||
+      (this.selectedRange?.endDate ? dayjs(this.selectedRange.endDate).format("YYYY-MM-DD") : undefined);
+
     this.homeService
-      .getHomeStatics(this.selectedRange.chosenLabel?.split(" - ")[0], this.selectedRange.chosenLabel?.split(" - ")[1])
+      .getHomeStatics(firstDate, secondDate)
+      .pipe(finalize(() => this.ngxSpinnerService.hide("actionsLoader")))
       .subscribe((data) => {
-        this.ngxSpinnerService.hide("actionsLoader");
         this.Statics = data;
+        this.isDateFiltered = true;
+        this.activeDateRangeLabel = this.formatDateRangeLabel(firstDate, secondDate);
       });
+  }
+
+  resetFilter() {
+    this.isDropdownOpen = false;
+    this.isDateFiltered = false;
+    this.activeDateRangeLabel = "";
+    this.selectedRange = {
+      startDate: dayjs().subtract(7, "day"),
+      endDate: dayjs(),
+    };
+    this.ngxSpinnerService.show("actionsLoader");
+
+    this.homeService
+      .getHomeStatics()
+      .pipe(finalize(() => this.ngxSpinnerService.hide("actionsLoader")))
+      .subscribe((data) => {
+        this.Statics = data;
+        this.allBranches = data.branches;
+      });
+  }
+
+  private formatDateRangeLabel(firstDate?: string, secondDate?: string): string {
+    if (firstDate && secondDate) {
+      const start = dayjs(firstDate);
+      const end = dayjs(secondDate);
+      if (start.isValid() && end.isValid()) {
+        return start.isSame(end, "day")
+          ? start.format("MMM D, YYYY")
+          : `${start.format("MMM D, YYYY")} – ${end.format("MMM D, YYYY")}`;
+      }
+      return firstDate === secondDate ? firstDate : `${firstDate} – ${secondDate}`;
+    }
+    return this.selectedRange?.chosenLabel || "Filtered Range";
   }
 
   onDateSelected(event: any) {

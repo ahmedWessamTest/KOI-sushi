@@ -8,7 +8,19 @@
     <span class="d-flex align-items-center">{{ name }}</span>
     } 👋
   </h2>
-  <div class="relative inline-block">
+  <div class="relative inline-flex items-center gap-2 flex-wrap">
+    @if (isDateFiltered) {
+    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-300">
+      <i class="pi pi-calendar text-xs"></i>
+      {{ activeDateRangeLabel }}
+      <button type="button" (click)="resetFilter()"
+        class="ml-1 text-amber-700 hover:text-amber-900 bg-transparent border-0 p-0 cursor-pointer"
+        title="Clear date filter" aria-label="Clear date filter">
+        <i class="pi pi-times text-xs"></i>
+      </button>
+    </span>
+    }
+
     <!-- Filter Button -->
     <button (click)="toggleDropdown()"
       class="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md shadow-md hover:bg-blue-700 transition">
@@ -17,16 +29,19 @@
     </button>
 
     <!-- Dropdown Menu -->
-    <div *ngIf="isDropdownOpen" class="absolute left-auto right-0 mt-2 w-96 p-4 flex flex-nowrap z-50">
-      <!-- Right: Date Picker -->
-      <div class="flex flex-col flex-1 pl-4 date-picker">
-        <ngx-daterangepicker-material [autoApply]="true" [linkedCalendars]="true" [alwaysShowCalendars]="true"
-          [ranges]="datePresets" (choosedDate)="onDateSelected($event)">
+    <div *ngIf="isDropdownOpen" class="date-filter-dropdown absolute top-full right-0 mt-2 z-50">
+      <div class="date-filter-dropdown__picker">
+        <ngx-daterangepicker-material [startDate]="selectedRange.startDate" [endDate]="selectedRange.endDate"
+          [autoApply]="true" [linkedCalendars]="true" [alwaysShowCalendars]="true" [ranges]="datePresets"
+          (choosedDate)="onDateSelected($event)">
         </ngx-daterangepicker-material>
-
-        <button (click)="applyFilter()"
-          class="mt-3 bg-blue-500 text-white px-4 py-2 rounded-md shadow-md hover:bg-blue-600 transition">
-          Apply
+      </div>
+      <div class="date-filter-dropdown__footer">
+        <button type="button" (click)="toggleDropdown()" class="date-filter-dropdown__cancel-btn">
+          Cancel
+        </button>
+        <button type="button" (click)="applyFilter()" class="date-filter-dropdown__apply-btn">
+          Apply Filter
         </button>
       </div>
     </div>
@@ -128,7 +143,8 @@
 </div>
 
 <!-- Hourly Orders & Revenue Analytics -->
-<app-hourly-analytics [Statics]="Statics" />
+<app-hourly-analytics [Statics]="Statics" [isDateFiltered]="isDateFiltered" [dateRangeLabel]="activeDateRangeLabel"
+  (clearFilter)="resetFilter()" />
 
 <!-- Charts Component -->
 <app-charts [Statics]="Statics" [showBarCharts]="false" />

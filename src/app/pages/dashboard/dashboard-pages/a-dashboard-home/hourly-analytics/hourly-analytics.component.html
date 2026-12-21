@@ -1,5 +1,133 @@
 @if (Statics()) {
 <section class="hourly-analytics mt-6 mb-6">
+  @if (isDateFiltered()) {
+  <!-- Filtered Period View: Peak Hour Spotlight Only -->
+  <div class="hourly-peak-spotlight">
+    <!-- Top Header Strip -->
+    <div class="hourly-peak-spotlight__header">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="hourly-peak-spotlight__mode-pill">
+          <i class="pi pi-filter-fill text-xs"></i>
+          Filtered Period · Peak Hour Only
+        </span>
+        @if (dateRangeLabel()) {
+        <span class="hourly-peak-spotlight__date-pill">
+          <i class="pi pi-calendar text-xs"></i>
+          {{ dateRangeLabel() }}
+        </span>
+        }
+      </div>
+
+      <button type="button" class="hourly-peak-spotlight__reset-btn" (click)="clearFilter.emit()">
+        <i class="pi pi-refresh text-xs"></i>
+        Reset to 24-Hour View
+      </button>
+    </div>
+
+    @if (peakHourSpotlight().hasPeak) {
+    <!-- Main Spotlight Content -->
+    <div class="hourly-peak-spotlight__body">
+      <!-- Left: Peak Window Hero -->
+      <div class="hourly-peak-spotlight__hero">
+        <div class="hourly-peak-spotlight__emblem" aria-hidden="true">
+          <i class="pi pi-bolt"></i>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="hourly-peak-spotlight__eyebrow">
+              <i class="pi pi-star-fill text-[11px]"></i>
+              Peak Order Hour
+            </span>
+            @if (peakHourSpotlight().daypartName) {
+            <span class="hourly-peak-spotlight__shift-tag">
+              <i class="pi text-[11px]" [ngClass]="peakHourSpotlight().daypartIcon"></i>
+              {{ peakHourSpotlight().daypartName }}
+            </span>
+            }
+          </div>
+          <div class="hourly-peak-spotlight__time">{{ peakHourSpotlight().window24h }}</div>
+          @if (peakHourSpotlight().window12h) {
+          <p class="hourly-peak-spotlight__subtime">{{ peakHourSpotlight().window12h }}</p>
+          }
+        </div>
+      </div>
+
+      <!-- Right: Peak Metrics -->
+      <div class="hourly-peak-spotlight__metrics">
+        <div class="hourly-peak-spotlight__stat">
+          <span class="hourly-peak-spotlight__stat-label">Orders in Peak Hour</span>
+          <div class="hourly-peak-spotlight__stat-value">
+            {{ peakHourSpotlight().ordersCount }}
+            <span class="hourly-peak-spotlight__stat-unit">
+              {{ peakHourSpotlight().ordersCount === 1 ? 'order' : 'orders' }}
+            </span>
+          </div>
+          <span class="hourly-peak-spotlight__stat-note">Highest hourly volume in range</span>
+        </div>
+
+        <div class="hourly-peak-spotlight__divider" aria-hidden="true"></div>
+
+        <div class="hourly-peak-spotlight__stat hourly-peak-spotlight__stat--share">
+          <span class="hourly-peak-spotlight__stat-label">Share of Period Orders</span>
+          <div class="hourly-peak-spotlight__stat-value">
+            {{ peakHourSpotlight().orderSharePct | number : '1.1-1' }}%
+          </div>
+          <div class="hourly-peak-spotlight__share-bar">
+            <div class="hourly-peak-spotlight__share-fill"
+              [style.width.%]="peakHourSpotlight().orderSharePct"></div>
+          </div>
+          <span class="hourly-peak-spotlight__stat-note">
+            {{ peakHourSpotlight().ordersCount }} of {{ peakHourSpotlight().totalOrders }}
+            {{ peakHourSpotlight().totalOrders === 1 ? 'total order' : 'total orders' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compact 24-Hour Position Indicator (Peak Slot Only) -->
+    @if (peakHourSpotlight().hourNum !== null) {
+    <div class="hourly-peak-spotlight__timeline">
+      <div class="flex justify-between items-center text-xs text-slate-500 mb-2">
+        <span class="font-medium text-slate-600">Position in 24-Hour Day</span>
+        <span class="font-semibold text-amber-700">
+          ★ Peak at {{ peakHourSpotlight().shortLabel }}
+        </span>
+      </div>
+      <div class="hourly-peak-spotlight__slots" role="img"
+        [attr.aria-label]="'Peak hour occurs at ' + peakHourSpotlight().window24h">
+        @for (slot of allHourSlots; track slot) {
+        <div class="hourly-peak-spotlight__slot"
+          [class.hourly-peak-spotlight__slot--peak]="slot === peakHourSpotlight().hourNum"
+          [title]="slot === peakHourSpotlight().hourNum ? 'Peak Hour: ' + peakHourSpotlight().window24h : ''">
+        </div>
+        }
+      </div>
+      <div class="hourly-peak-spotlight__ticks">
+        <span>00:00</span>
+        <span>06:00</span>
+        <span>12:00</span>
+        <span>18:00</span>
+        <span>23:00</span>
+      </div>
+    </div>
+    }
+    } @else {
+    <!-- Empty State for Filtered Peak Hour -->
+    <div class="hourly-peak-spotlight__empty">
+      <div class="hourly-peak-spotlight__empty-icon" aria-hidden="true">
+        <i class="pi pi-clock"></i>
+      </div>
+      <div>
+        <p class="hourly-peak-spotlight__empty-title">No Peak Hour Recorded</p>
+        <p class="hourly-peak-spotlight__empty-subtitle">
+          No orders were recorded during the selected date range, so a peak hour could not be determined.
+        </p>
+      </div>
+    </div>
+    }
+  </div>
+  } @else {
+  <!-- Default View: Full 24-Hour Analytics -->
   <!-- Section Header -->
   <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
     <div>
@@ -304,6 +432,7 @@
       </p-card>
     </div>
   </div>
+  }
   }
 </section>
 }

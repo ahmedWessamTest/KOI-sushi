@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, computed, input, signal } from "@angular/core";
+import { Component, computed, input, output, signal } from "@angular/core";
 import { CardModule } from "primeng/card";
 import { ChartModule } from "primeng/chart";
 import { IHourlyOrder, ISuperAdminResponse } from "../../../../../core/Interfaces/m-home/IHomeStatics";
@@ -42,6 +42,11 @@ export interface DaypartMetric {
 })
 export class HourlyAnalyticsComponent {
   Statics = input<ISuperAdminResponse>();
+  isDateFiltered = input<boolean>(false);
+  dateRangeLabel = input<string>("");
+  clearFilter = output<void>();
+
+  readonly allHourSlots = Array.from({ length: 24 }, (_, idx) => idx);
 
   chartMode = signal<HourlyChartMode>("combined");
   activeHoursOnlyChart = signal<boolean>(false);
@@ -55,6 +60,80 @@ export class HourlyAnalyticsComponent {
   private formatHourLabel(hour: number): string {
     return `${String(hour).padStart(2, "0")}:00`;
   }
+
+  private formatHour12(hour: number): string {
+    const normalized = ((hour % 24) + 24) % 24;
+    const suffix = normalized >= 12 ? "PM" : "AM";
+    const h12 = normalized % 12 === 0 ? 12 : normalized % 12;
+    return `${h12}:00 ${suffix}`;
+  }
+
+  private getDaypartInfo(hour: number): { name: string; rangeLabel: string; icon: string } {
+    if (hour >= 0 && hour <= 5) {
+      return { name: "Late Night", rangeLabel: "00:00 - 06:00", icon: "pi-moon" };
+    }
+    if (hour >= 6 && hour <= 11) {
+      return { name: "Morning", rangeLabel: "06:00 - 12:00", icon: "pi-sun" };
+    }
+    if (hour >= 12 && hour <= 17) {
+      return { name: "Afternoon", rangeLabel: "12:00 - 18:00", icon: "pi-bolt" };
+    }
+    return { name: "Evening", rangeLabel: "18:00 - 00:00", icon: "pi-star" };
+  }
+
+  readonly peakHourSpotlight = computed(() => {
+    const statics = this.Statics();
+    const peak = statics?.peak_hour;
+    const totalOrders = this.toSafeNumber(statics?.totalOrders);
+    const ordersCount = this.toSafeNumber(peak?.orders_count);
+
+    if (!peak || !peak.hour || ordersCount <= 0) {
+      return {
+        hasPeak: false,
+        hourNum: null as number | null,
+        window24h: "—",
+        window12h: "",
+        shortLabel: "—",
+        ordersCount: 0,
+        totalOrders,
+        orderSharePct: 0,
+        daypartName: "",
+        daypartRange: "",
+        daypartIcon: "pi-clock",
+      };
+    }
+
+    const parsedHour = Number.parseInt(String(peak.hour).split(":")[0], 10);
+    const isValidHour = Number.isInteger(parsedHour) && parsedHour >= 0 && parsedHour <= 23;
+    const nextHour = isValidHour ? (parsedHour + 1) % 24 : 0;
+
+    const window24h = isValidHour
+      ? `${this.formatHourLabel(parsedHour)} - ${this.formatHourLabel(nextHour)}`
+      : String(peak.hour);
+    const window12h = isValidHour
+      ? `${this.formatHour12(parsedHour)} – ${this.formatHour12(nextHour)}`
+      : "";
+    const shortLabel = isValidHour ? this.formatHourLabel(parsedHour) : String(peak.hour).slice(0, 5);
+    const daypart = isValidHour
+      ? this.getDaypartInfo(parsedHour)
+      : { name: "Peak Window", rangeLabel: "", icon: "pi-clock" };
+
+    const orderSharePct = totalOrders > 0 ? Math.min(100, (ordersCount / totalOrders) * 100) : 0;
+
+    return {
+      hasPeak: true,
+      hourNum: isValidHour ? parsedHour : null,
+      window24h,
+      window12h,
+      shortLabel,
+      ordersCount,
+      totalOrders,
+      orderSharePct,
+      daypartName: daypart.name,
+      daypartRange: daypart.rangeLabel,
+      daypartIcon: daypart.icon,
+    };
+  });
 
   readonly normalizedHours = computed<NormalizedHourRow[]>(() => {
     const statics = this.Statics();
