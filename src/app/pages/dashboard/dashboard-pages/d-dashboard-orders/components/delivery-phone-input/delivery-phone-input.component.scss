@@ -3,7 +3,7 @@
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  width: 196px;
+  width: 210px;
 }
 
 .delivery-phone-row {
@@ -13,14 +13,57 @@
   width: 100%;
 }
 
-.delivery-phone-input {
+.delivery-phone-input-box {
+  position: relative;
   flex: 1 1 auto;
   min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.delivery-phone-input {
   width: 100%;
   padding: 0.4rem 0.5rem;
   font-size: 0.875rem;
   text-align: center;
   letter-spacing: 0.02em;
+
+  &.has-toggle {
+    padding-right: 1.6rem;
+  }
+}
+
+.suggestions-toggle-btn {
+  position: absolute;
+  right: 0.2rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border: none;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s ease, background-color 0.15s ease;
+
+  i {
+    font-size: 0.65rem;
+  }
+
+  &:hover:not(:disabled) {
+    color: #111827;
+    background-color: #f3f4f6;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
 }
 
 .action-slot {

@@ -1,21 +1,55 @@
 <div class="delivery-phone-wrapper">
   <div class="delivery-phone-row">
-    <input
-      pInputText
-      type="tel"
-      inputmode="numeric"
-      maxlength="11"
-      class="delivery-phone-input"
-      [class.ng-invalid]="!!validationError"
-      [class.ng-dirty]="touched"
-      [ngModel]="phoneValue"
-      (ngModelChange)="onInputChange($event)"
-      (blur)="onBlur()"
-      (keydown)="onKeyDown($event)"
-      [disabled]="disabled || isSaving"
-      placeholder="01XXXXXXXXX"
-      aria-label="Delivery phone number"
-    />
+    <div
+      #inputBox
+      class="delivery-phone-input-box"
+      cdkOverlayOrigin
+      #trigger="cdkOverlayOrigin"
+    >
+      <input
+        #phoneInput
+        pInputText
+        type="tel"
+        inputmode="numeric"
+        maxlength="11"
+        autocomplete="off"
+        class="delivery-phone-input"
+        [class.has-toggle]="savedPhones.length > 0"
+        [class.ng-invalid]="!!validationError"
+        [class.ng-dirty]="touched"
+        [ngModel]="phoneValue"
+        (ngModelChange)="onInputChange($event)"
+        (focus)="onFocus()"
+        (click)="onInputClick()"
+        (blur)="onBlur()"
+        (keydown)="onKeyDown($event)"
+        [disabled]="disabled || isSaving"
+        placeholder="01XXXXXXXXX"
+        aria-label="Delivery phone number"
+        role="combobox"
+        aria-autocomplete="list"
+        [attr.aria-expanded]="isSuggestionsOpen"
+      />
+
+      @if (savedPhones.length > 0) {
+        <button
+          type="button"
+          class="suggestions-toggle-btn"
+          [disabled]="disabled || isSaving"
+          (mousedown)="$event.preventDefault()"
+          (click)="toggleSuggestions($event)"
+          pTooltip="Saved numbers"
+          tooltipPosition="top"
+          aria-label="Show saved delivery phones"
+        >
+          <i
+            class="pi"
+            [class.pi-chevron-down]="!isSuggestionsOpen"
+            [class.pi-chevron-up]="isSuggestionsOpen"
+          ></i>
+        </button>
+      }
+    </div>
 
     <div class="action-slot">
       @if (isSaving) {
@@ -57,3 +91,57 @@
     <small class="validation-error" role="alert">{{ validationError }}</small>
   }
 </div>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="trigger"
+  [cdkConnectedOverlayOpen]="isSuggestionsOpen && filteredSuggestions.length > 0"
+  [cdkConnectedOverlayPositions]="overlayPositions"
+  [cdkConnectedOverlayWidth]="dropdownWidth"
+  [cdkConnectedOverlayPush]="true"
+  (overlayOutsideClick)="onOverlayOutsideClick($event)"
+  (detach)="closeSuggestions()"
+>
+  <div
+    class="bg-white border border-gray-200 rounded-md shadow-lg overflow-hidden text-left box-border"
+    style="width: 100%; max-height: 220px; display: flex; flex-direction: column;"
+    role="listbox"
+    aria-label="Saved delivery phone numbers"
+  >
+    <div
+      class="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500 bg-gray-50 border-b border-gray-100 flex items-center justify-between"
+    >
+      <span>Saved Numbers</span>
+      <span class="text-gray-400">{{ filteredSuggestions.length }}</span>
+    </div>
+    <ul class="m-0 p-1 list-none overflow-y-auto overflow-x-hidden flex-1">
+      @for (phone of filteredSuggestions; track phone; let idx = $index) {
+        <li
+          class="flex items-center justify-between gap-2 px-2 py-1.5 rounded text-sm cursor-pointer transition-colors"
+          [class.bg-blue-50]="idx === activeIndex"
+          [class.text-blue-700]="idx === activeIndex"
+          [class.hover:bg-gray-100]="idx !== activeIndex"
+          role="option"
+          [attr.aria-selected]="idx === activeIndex"
+          (mousedown)="$event.preventDefault()"
+          (click)="selectSuggestion(phone, $event)"
+        >
+          <span class="flex items-center gap-1.5 font-medium whitespace-nowrap tabular-nums">
+            <i class="pi pi-phone text-xs text-gray-400 flex-shrink-0"></i>
+            <span>{{ phone }}</span>
+          </span>
+          <button
+            type="button"
+            class="flex items-center justify-center w-6 h-6 rounded border-0 bg-transparent text-gray-400 hover:text-red-600 hover:bg-red-50 cursor-pointer transition-colors flex-shrink-0"
+            title="Remove from saved numbers"
+            [attr.aria-label]="'Remove ' + phone"
+            (mousedown)="$event.preventDefault()"
+            (click)="removeSuggestion(phone, $event)"
+          >
+            <i class="pi pi-times text-xs"></i>
+          </button>
+        </li>
+      }
+    </ul>
+  </div>
+</ng-template>

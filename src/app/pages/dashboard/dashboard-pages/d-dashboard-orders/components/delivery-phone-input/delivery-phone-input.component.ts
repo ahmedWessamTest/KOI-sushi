@@ -1,11 +1,14 @@
+import { CdkOverlayOrigin, ConnectedPosition, OverlayModule } from '@angular/cdk/overlay';
 import { CommonModule } from '@angular/common';
 import {
   Component,
+  ElementRef,
   EventEmitter,
   Input,
   OnChanges,
   Output,
   SimpleChanges,
+  ViewChild,
   inject,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -13,15 +16,25 @@ import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TooltipModule } from 'primeng/tooltip';
+import {
+  DeliveryPhoneHistoryService,
+  EGYPTIAN_MOBILE_PREFIX_REGEX,
+  isValidEgyptianPhone,
+  sanitizeDeliveryPhone,
+} from '../../../../../../core/services/g-orders/delivery-phone-history.service';
 import { OrdersService } from '../../../../../../core/services/g-orders/orders.service';
-
-const EGYPTIAN_MOBILE_REGEX = /^01[0125]\d{8}$/;
-const EGYPTIAN_MOBILE_PREFIX_REGEX = /^(0|01|01[0125]\d{0,8})$/;
 
 @Component({
   selector: 'app-delivery-phone-input',
   standalone: true,
-  imports: [CommonModule, FormsModule, InputTextModule, ButtonModule, TooltipModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    InputTextModule,
+    ButtonModule,
+    TooltipModule,
+    OverlayModule,
+  ],
   templateUrl: './delivery-phone-input.component.html',
   styleUrl: './delivery-phone-input.component.scss',
 })
@@ -37,6 +50,10 @@ export class DeliveryPhoneInputComponent implements OnChanges {
   @Output() updated = new EventEmitter<{ delivery_phone: string; status: string }>();
   @Output() updateError = new EventEmitter<unknown>();
 
+  @ViewChild('inputBox', { read: ElementRef }) inputBoxRef?: ElementRef<HTMLElement>;
+  @ViewChild('phoneInput') phoneInputRef?: ElementRef<HTMLInputElement>;
+  @ViewChild(CdkOverlayOrigin) overlayOrigin?: CdkOverlayOrigin;
+
   phoneValue = '';
   committedPhone: string | null = null;
   isSaving = false;
@@ -44,12 +61,34 @@ export class DeliveryPhoneInputComponent implements OnChanges {
   blurred = false;
   submitted = false;
 
+  isSuggestionsOpen = false;
+  activeIndex = -1;
+  private showAllSuggestions = false;
+
+  readonly overlayPositions: ConnectedPosition[] = [
+    {
+      originX: 'start',
+      originY: 'bottom',
+      overlayX: 'start',
+      overlayY: 'top',
+      offsetY: 4,
+    },
+    {
+      originX: 'start',
+      originY: 'top',
+      overlayX: 'start',
+      overlayY: 'bottom',
+      offsetY: -4,
+    },
+  ];
+
   private ordersService = inject(OrdersService);
+  private phoneHistoryService = inject(DeliveryPhoneHistoryService);
   private messageService = inject(MessageService, { optional: true });
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['deliveryPhone'] && !this.isSaving) {
-      const incoming = this.sanitize(this.deliveryPhone ?? '');
+      const incoming = sanitizeDeliveryPhone(this.deliveryPhone);
       this.committedPhone = incoming || null;
       this.phoneValue = incoming;
       this.touched = false;
@@ -58,23 +97,33 @@ export class DeliveryPhoneInputComponent implements OnChanges {
     }
   }
 
+  get savedPhones(): string[] {
+    return this.phoneHistoryService.phones();
+  }
+
+  get filteredSuggestions(): string[] {
+    return this.showAllSuggestions
+      ? this.phoneHistoryService.phones()
+      : this.phoneHistoryService.getSuggestions(this.phoneValue);
+  }
+
   get isDirty(): boolean {
-    return this.sanitize(this.phoneValue) !== (this.committedPhone ?? '');
+    return sanitizeDeliveryPhone(this.phoneValue) !== (this.committedPhone ?? '');
   }
 
   get isValid(): boolean {
-    return this.isValidEgyptianPhone(this.sanitize(this.phoneValue));
+    return isValidEgyptianPhone(this.phoneValue);
   }
 
   get validationError(): string | null {
-    const value = this.sanitize(this.phoneValue);
+    const value = sanitizeDeliveryPhone(this.phoneValue);
     if (!this.touched && !this.submitted) {
       return null;
     }
     if (!value) {
       return this.submitted ? 'Delivery phone is required' : null;
     }
-    if (this.isValidEgyptianPhone(value)) {
+    if (isValidEgyptianPhone(value)) {
       return null;
     }
     // Show error immediately if prefix can never be valid; otherwise wait until blur or submit
@@ -85,25 +134,145 @@ export class DeliveryPhoneInputComponent implements OnChanges {
     return null;
   }
 
+  get dropdownWidth(): number {
+    return Math.max(this.inputBoxRef?.nativeElement?.offsetWidth || 0, 232);
+  }
+
+  openSuggestions(showAll = false): void {
+    if (this.disabled || this.isSaving) return;
+    this.showAllSuggestions = showAll;
+    if (this.filteredSuggestions.length > 0) {
+      this.isSuggestionsOpen = true;
+      this.activeIndex = -1;
+    } else {
+      this.isSuggestionsOpen = false;
+    }
+  }
+
+  toggleSuggestions(event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.disabled || this.isSaving) return;
+
+    if (this.isSuggestionsOpen) {
+      this.closeSuggestions();
+    } else {
+      this.openSuggestions(true);
+      this.phoneInputRef?.nativeElement?.focus();
+    }
+  }
+
+  closeSuggestions(): void {
+    this.isSuggestionsOpen = false;
+    this.activeIndex = -1;
+    this.showAllSuggestions = false;
+  }
+
+  onOverlayOutsideClick(event: MouseEvent): void {
+    const target = event.target as Node | null;
+    if (target && this.inputBoxRef?.nativeElement?.contains(target)) {
+      return;
+    }
+    this.closeSuggestions();
+  }
+
   onInputChange(rawValue: string): void {
-    this.phoneValue = this.sanitize(rawValue);
+    this.phoneValue = sanitizeDeliveryPhone(rawValue);
     this.touched = true;
     this.submitted = false;
+    this.showAllSuggestions = false;
+    this.activeIndex = -1;
+
+    if (this.filteredSuggestions.length > 0) {
+      this.isSuggestionsOpen = true;
+    } else {
+      this.isSuggestionsOpen = false;
+    }
+  }
+
+  onFocus(): void {
+    this.openSuggestions(!this.isDirty);
+  }
+
+  onInputClick(): void {
+    if (!this.isSuggestionsOpen) {
+      this.openSuggestions(!this.isDirty);
+    }
   }
 
   onBlur(): void {
     if (this.isDirty) {
       this.blurred = true;
     }
+    this.closeSuggestions();
+  }
+
+  selectSuggestion(phone: string, event?: MouseEvent): void {
+    event?.preventDefault();
+    event?.stopPropagation();
+    this.phoneValue = sanitizeDeliveryPhone(phone);
+    this.touched = true;
+    this.blurred = false;
+    this.submitted = false;
+    this.closeSuggestions();
+    this.phoneInputRef?.nativeElement?.focus();
+  }
+
+  removeSuggestion(phone: string, event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.phoneHistoryService.removePhone(phone);
+
+    const remaining = this.filteredSuggestions;
+    if (remaining.length === 0) {
+      this.closeSuggestions();
+    } else if (this.activeIndex >= remaining.length) {
+      this.activeIndex = remaining.length - 1;
+    }
   }
 
   onKeyDown(event: KeyboardEvent): void {
+    const suggestions = this.filteredSuggestions;
+
+    if (event.key === 'ArrowDown') {
+      if (suggestions.length > 0) {
+        event.preventDefault();
+        if (!this.isSuggestionsOpen) {
+          this.isSuggestionsOpen = true;
+          this.activeIndex = 0;
+        } else {
+          this.activeIndex = (this.activeIndex + 1) % suggestions.length;
+        }
+      }
+      return;
+    }
+
+    if (event.key === 'ArrowUp') {
+      if (suggestions.length > 0 && this.isSuggestionsOpen) {
+        event.preventDefault();
+        this.activeIndex = (this.activeIndex - 1 + suggestions.length) % suggestions.length;
+      }
+      return;
+    }
+
     if (event.key === 'Enter') {
       event.preventDefault();
-      this.save();
-    } else if (event.key === 'Escape') {
+      if (this.isSuggestionsOpen && this.activeIndex >= 0 && suggestions[this.activeIndex]) {
+        this.selectSuggestion(suggestions[this.activeIndex]);
+      } else {
+        this.closeSuggestions();
+        this.save();
+      }
+      return;
+    }
+
+    if (event.key === 'Escape') {
       event.preventDefault();
-      this.reset();
+      if (this.isSuggestionsOpen) {
+        this.closeSuggestions();
+      } else {
+        this.reset();
+      }
     }
   }
 
@@ -113,6 +282,7 @@ export class DeliveryPhoneInputComponent implements OnChanges {
     this.touched = false;
     this.blurred = false;
     this.submitted = false;
+    this.closeSuggestions();
   }
 
   save(): void {
@@ -120,10 +290,10 @@ export class DeliveryPhoneInputComponent implements OnChanges {
 
     this.touched = true;
     this.submitted = true;
-    const sanitized = this.sanitize(this.phoneValue);
+    const sanitized = sanitizeDeliveryPhone(this.phoneValue);
     this.phoneValue = sanitized;
 
-    if (!this.isValidEgyptianPhone(sanitized)) {
+    if (!isValidEgyptianPhone(sanitized)) {
       return;
     }
 
@@ -131,6 +301,7 @@ export class DeliveryPhoneInputComponent implements OnChanges {
       this.touched = false;
       this.blurred = false;
       this.submitted = false;
+      this.closeSuggestions();
       return;
     }
 
@@ -141,6 +312,7 @@ export class DeliveryPhoneInputComponent implements OnChanges {
     this.committedPhone = sanitized;
     this.deliveryPhoneChange.emit(sanitized);
     this.isSaving = true;
+    this.closeSuggestions();
 
     this.ordersService
       .updateOrderStatus(this.orderId.toString(), this.status, true, sanitized)
@@ -155,6 +327,9 @@ export class DeliveryPhoneInputComponent implements OnChanges {
           this.touched = false;
           this.blurred = false;
           this.submitted = false;
+
+          // Save valid delivery phone locally for future recommendations
+          this.phoneHistoryService.addPhone(confirmedPhone);
 
           this.deliveryPhoneChange.emit(confirmedPhone);
           if (confirmedStatus !== previousStatus) {
@@ -198,13 +373,5 @@ export class DeliveryPhoneInputComponent implements OnChanges {
           });
         },
       });
-  }
-
-  private sanitize(value: string): string {
-    return (value || '').replace(/\D/g, '').slice(0, 11);
-  }
-
-  private isValidEgyptianPhone(value: string): boolean {
-    return EGYPTIAN_MOBILE_REGEX.test(value);
   }
 }
