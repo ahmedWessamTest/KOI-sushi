@@ -23,6 +23,7 @@ export interface Orderdetail {
   tax_percentage: string;
   total_price: string;
   delivery_time_minutes: number;
+  delivery_phone?: string | null;
   payment_method: string;
   payment_status?: string;
   payment_reference?: any;
@@ -52,9 +53,11 @@ export interface Address {
   region_id: number;
   type: string;
   address: string;
+  landmark?: string | null;
   phone_primary: string;
   phone_secondary: string | null;
   note: string | null;
+  location_url?: string | null;
   status: boolean;
   created_at: string;
   updated_at: string;

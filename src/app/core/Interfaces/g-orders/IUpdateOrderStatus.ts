@@ -45,6 +45,7 @@ export interface orderData {
   sub_total: number;
   confirmed_by_user: number;
   status: string;
+  delivery_phone?: string | null;
   combo_id: null;
   combo_name: null;
   promo_code_id: null;

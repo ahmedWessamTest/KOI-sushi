@@ -23,6 +23,7 @@ import { IAllBranches } from '../../../../../core/Interfaces/j-branches/IAllBran
 import { OrdersService } from '../../../../../core/services/g-orders/orders.service';
 import { LoadingDataBannerComponent } from '../../../../../shared/components/loading-data-banner/loading-data-banner.component';
 import { NoDataFoundBannerComponent } from '../../../../../shared/components/no-data-found-banner/no-data-found-banner.component';
+import { DeliveryPhoneInputComponent } from '../components/delivery-phone-input/delivery-phone-input.component';
 
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
@@ -42,6 +43,7 @@ dayjs.extend(isSameOrBefore);
     CommonModule,
     NoDataFoundBannerComponent,
     NgxDaterangepickerMd,
+    DeliveryPhoneInputComponent,
   ],
   templateUrl: './a-orders.component.html',
   styleUrl: './a-orders.component.scss',
@@ -196,7 +198,12 @@ export class AOrdersComponent implements OnInit {
     }
 
     this.ordersService
-      .updateOrderStatus(order.id.toString(), order.status, isStatus)
+      .updateOrderStatus(
+        order.id.toString(),
+        order.status,
+        isStatus,
+        order.delivery_phone
+      )
       .subscribe({
         next: (response) => {
           if (isStatus) {
@@ -401,6 +408,7 @@ export class AOrdersComponent implements OnInit {
           order.user?.name.toLowerCase().includes(this.currentSearchTerm) ||
           order.total_price.toString().includes(this.currentSearchTerm) ||
           order.payment_method?.toLowerCase().includes(this.currentSearchTerm) ||
+          order.delivery_phone?.toLowerCase().includes(this.currentSearchTerm) ||
           this.getPaymentMethodLabel(order.payment_method).toLowerCase().includes(this.currentSearchTerm)
         );
       });

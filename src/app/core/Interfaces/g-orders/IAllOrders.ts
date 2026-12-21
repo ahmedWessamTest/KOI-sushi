@@ -33,6 +33,7 @@ export interface OrderData {
   delivery_fee: string
   tax: string
   total_price: string
+  delivery_phone?: string | null
   status: string
   payment_method: string
   created_at: string

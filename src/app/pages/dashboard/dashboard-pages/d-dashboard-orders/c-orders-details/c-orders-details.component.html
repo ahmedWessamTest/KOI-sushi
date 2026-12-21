@@ -45,6 +45,7 @@
           <th class="text-center">Time</th>
           <th class="text-center">Payment Method</th>
           <th class="text-center">Status</th>
+          <th class="text-center">Delivery Phone</th>
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-user>
@@ -80,6 +81,13 @@
               </p-dropdown>
             </div>
           </td>
+          <td class="text-center">
+            <app-delivery-phone-input
+              [orderId]="order.order.id"
+              [(status)]="order.order.status"
+              [(deliveryPhone)]="order.order.delivery_phone"
+            ></app-delivery-phone-input>
+          </td>
         </tr>
       </ng-template>
     </p-table>
@@ -95,7 +103,13 @@
           <th class="text-center">City</th>
           <th class="text-center">Area</th>
           <th class="text-center">Address Info</th>
+          @if (isValidValue(order?.order?.address?.landmark)) {
+          <th class="text-center">Landmark</th>
+          }
           <th class="text-center">Address Phone</th>
+          @if (isValidLocationUrl(order?.order?.address?.location_url)) {
+          <th class="text-center">User Location</th>
+          }
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-user>
@@ -109,9 +123,21 @@
           <td [title]="order?.order?.address?.address ?? 'N/A'" class="text-center text-wrap word-break">
             {{ order?.order?.address?.address ?? 'N/A' }}
           </td>
+          @if (isValidValue(order?.order?.address?.landmark)) {
+          <td [title]="order?.order?.address?.landmark" class="text-center text-wrap word-break">
+            {{ order?.order?.address?.landmark }}
+          </td>
+          }
           <td class="text-center">
             {{ order?.order?.address?.phone_primary ?? 'N/A' }}
           </td>
+          @if (isValidLocationUrl(order?.order?.address?.location_url)) {
+          <td class="text-center">
+            <a [href]="order.order.address.location_url!.trim()" target="_blank" rel="noopener noreferrer"
+              pButton label="User Location" icon="pi pi-map-marker"
+              class="p-button-outlined p-button-sm p-button-info no-underline"></a>
+          </td>
+          }
         </tr>
       </ng-template>
     </p-table>
@@ -400,6 +426,9 @@
     </p>
     @if (order?.order?.address?.address) {
     <p><strong>Full Address:</strong> {{ order.order.address.address }}</p>
+    }
+    @if (isValidValue(order?.order?.address?.landmark)) {
+    <p><strong>Landmark:</strong> {{ order.order.address.landmark }}</p>
     }
     @if (order?.order?.address?.note) {
     <p><strong>Address Note:</strong> {{ order.order.address.note }}</p>

@@ -27,6 +27,7 @@ import {
 import { OrdersService } from '../../../../../core/services/g-orders/orders.service';
 import { LoadingDataBannerComponent } from '../../../../../shared/components/loading-data-banner/loading-data-banner.component';
 import { User } from './../../../../../core/Interfaces/g-orders/IAllOrders';
+import { DeliveryPhoneInputComponent } from '../components/delivery-phone-input/delivery-phone-input.component';
 
 export interface GroupedComboItem {
   product_name: string;
@@ -72,6 +73,7 @@ export interface CartDisplayGroup {
     BadgeModule,
     ToastModule,
     ConfirmDialogModule,
+    DeliveryPhoneInputComponent,
   ],
   templateUrl: './c-orders-details.component.html',
   styleUrl: './c-orders-details.component.scss',
@@ -601,7 +603,12 @@ export class COrdersDetailsComponent {
     this.ngxSpinnerService.show('actionsLoader');
     this.messageService.clear('orderStatusMessage');
     this.ordersService
-      .updateOrderStatus(order.id.toString(), order.status, isStatus)
+      .updateOrderStatus(
+        order.id.toString(),
+        order.status,
+        isStatus,
+        order.delivery_phone,
+      )
       .subscribe({
         next: (response) => {
           timer(200).subscribe(() =>
@@ -647,5 +654,19 @@ export class COrdersDetailsComponent {
 
   convertStringToNumber(value: string): number {
     return Number(value);
+  }
+
+  isValidValue(value?: string | null): boolean {
+    return typeof value === 'string' && value.trim().length > 0;
+  }
+
+  isValidLocationUrl(url?: string | null): boolean {
+    if (!this.isValidValue(url)) return false;
+    try {
+      const parsed = new URL(url!.trim());
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch {
+      return false;
+    }
   }
 }

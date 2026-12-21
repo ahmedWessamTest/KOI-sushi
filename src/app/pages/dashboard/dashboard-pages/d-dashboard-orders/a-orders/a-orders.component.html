@@ -78,6 +78,7 @@
           </th>
           <th class="text-center">View</th>
           <th class="text-center">Status</th>
+          <th class="text-center">Delivery Phone</th>
           <th class="text-center">Actions</th>
         </tr>
       </ng-template>
@@ -120,6 +121,13 @@
               </p-dropdown>
             </div>
           </td>
+          <td class="text-center">
+            <app-delivery-phone-input
+              [orderId]="order.id"
+              [(status)]="order.status"
+              [(deliveryPhone)]="order.delivery_phone"
+            ></app-delivery-phone-input>
+          </td>
           <td>
             <p-button icon="pi pi-times" (onClick)="cancelOrder(order)" class="p-button-text"></p-button>
           </td>
@@ -129,7 +137,7 @@
 
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td colspan="11">
+          <td colspan="12">
             <div class="h-48 flex justify-center items-center flex-col">
               <app-no-data-found-banner></app-no-data-found-banner>
             </div>

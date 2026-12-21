@@ -35,10 +35,24 @@ export class OrdersService {
     return this.http.get<IOrderById>(`${WEB_SITE_BASE_URL}orders/${orderId}`);
   }
 
-  updateOrderStatus(orderId: string, orderStatus: string, isStatus: boolean) {
-    return this.http.post<IUpdateOrderStatus>(`${WEB_SITE_BASE_URL}orders/${orderId}/status`, {
+  updateOrderStatus(
+    orderId: string,
+    orderStatus: string,
+    isStatus: boolean,
+    deliveryPhone?: string | null
+  ) {
+    const body: { status: string; delivery_phone?: string } = {
       status: isStatus ? orderStatus : "canceled",
-    });
+    };
+
+    if (deliveryPhone && deliveryPhone.trim()) {
+      body.delivery_phone = deliveryPhone.trim();
+    }
+
+    return this.http.post<IUpdateOrderStatus>(
+      `${WEB_SITE_BASE_URL}orders/${orderId}/status`,
+      body
+    );
   }
 
   getNewOrders() {

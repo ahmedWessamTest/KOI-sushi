@@ -1,0 +1,136 @@
+{
+    "success": true,
+    "order": {
+        "id": 273,
+        "user_id": 101,
+        "branch_id": 3,
+        "address_id": 53,
+        "promo_code_id": null,
+        "promo_code_discount": "0.00",
+        "voucher_id": null,
+        "voucher_discount": "0.00",
+        "loyalty_applied_points": 0,
+        "loyalty_earned_points": 0,
+        "loyalty_points_discount": 0,
+        "happy_hours_discount": "0.00",
+        "sub_total_price": "330.00",
+        "delivery_fee": "60.00",
+        "tax": "46.20",
+        "tax_type": "fixed",
+        "total_price": "436.20",
+        "delivery_time_minutes": 60,
+        "delivery_phone": null,
+        "payment_method": "cash",
+        "note": null,
+        "status": "requested",
+        "payment_status": "pending",
+        "payment_reference": null,
+        "is_notified": 0,
+        "confirmed_by": null,
+        "created_at": "2026-12-17T12:51:03.000000Z",
+        "updated_at": "2026-12-17T12:51:03.000000Z",
+        "tax_percentage": "14.00",
+        "normal_items": [
+            {
+                "id": 495,
+                "product_id": 5,
+                "product_option_id": null,
+                "product_title": "شوربة نودلز بالجمبري",
+                "option_title": null,
+                "quantity": 2,
+                "product": {
+                    "title_en": "Shrimp noodles soup",
+                    "title_ar": "شوربة نودلز بالجمبري",
+                    "id": 5,
+                    "main_image": "https://api.koisushieg.com/images/products/1789564633_main.jpeg",
+                    "category_id": 2,
+                    "has_options": true,
+                    "is_recommended": true,
+                    "category": {
+                        "title_en": "Noodles Soup",
+                        "title_ar": "شوربة نودلز",
+                        "id": 2
+                    }
+                },
+                "product_option": null,
+                "price": "165.00",
+                "total": "330.00"
+            }
+        ],
+        "offers": [],
+        "user": {
+            "id": 101,
+            "name": "superadmin",
+            "email": "superadmin@example.com",
+            "phone": "01222545252"
+        },
+        "branch": {
+            "title_en": "El Sheikh Zayed Branch",
+            "id": 3
+        },
+        "address": {
+            "id": 53,
+            "user_id": 101,
+            "region_id": 207,
+            "type": "home",
+            "address": "المهندسين",
+            "landmark": null,
+            "phone_primary": "01111111111",
+            "phone_secondary": null,
+            "note": null,
+            "location_url": null,
+            "status": true,
+            "created_at": "2026-10-11T15:03:39.000000Z",
+            "updated_at": "2026-10-11T15:03:39.000000Z",
+            "floor": "1",
+            "apartment": "2",
+            "region": {
+                "title_en": "Hadayek Al Mohandessin",
+                "id": 207,
+                "delivery_fee": "60.00",
+                "governorate_id": 1,
+                "governorate": {
+                    "title_en": "Greater Cairo",
+                    "id": 1
+                }
+            }
+        },
+        "items": [
+            {
+                "id": 495,
+                "order_id": 273,
+                "product_id": 5,
+                "product_option_id": null,
+                "combo_offer_id": null,
+                "combo_group_id": null,
+                "price": "165.00",
+                "quantity": 2,
+                "title_ar": "شوربة نودلز بالجمبري",
+                "title_en": "Shrimp noodles soup",
+                "offer_applied": false,
+                "offer_value": "0.00",
+                "tax_base": "0.00",
+                "created_at": "2026-12-17T12:51:03.000000Z",
+                "updated_at": "2026-12-17T12:51:03.000000Z",
+                "product": {
+                    "title_en": "Shrimp noodles soup",
+                    "title_ar": "شوربة نودلز بالجمبري",
+                    "id": 5,
+                    "main_image": "https://api.koisushieg.com/images/products/1789564633_main.jpeg",
+                    "category_id": 2,
+                    "has_options": true,
+                    "is_recommended": true,
+                    "category": {
+                        "title_en": "Noodles Soup",
+                        "title_ar": "شوربة نودلز",
+                        "id": 2
+                    }
+                },
+                "product_option": null,
+                "combo_offer": null
+            }
+        ],
+        "promo_code": null,
+        "voucher": null
+    }
+}

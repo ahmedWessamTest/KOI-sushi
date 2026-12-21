@@ -1,0 +1,59 @@
+<div class="delivery-phone-wrapper">
+  <div class="delivery-phone-row">
+    <input
+      pInputText
+      type="tel"
+      inputmode="numeric"
+      maxlength="11"
+      class="delivery-phone-input"
+      [class.ng-invalid]="!!validationError"
+      [class.ng-dirty]="touched"
+      [ngModel]="phoneValue"
+      (ngModelChange)="onInputChange($event)"
+      (blur)="onBlur()"
+      (keydown)="onKeyDown($event)"
+      [disabled]="disabled || isSaving"
+      placeholder="01XXXXXXXXX"
+      aria-label="Delivery phone number"
+    />
+
+    <div class="action-slot">
+      @if (isSaving) {
+        <span class="saving-indicator" pTooltip="Saving..." tooltipPosition="top">
+          <i class="pi pi-spin pi-spinner text-primary text-sm"></i>
+        </span>
+      } @else {
+        <button
+          type="button"
+          pButton
+          icon="pi pi-check"
+          class="p-button-sm p-button-success p-button-text action-btn"
+          [class.is-hidden]="!isDirty"
+          [disabled]="!isDirty || !isValid || disabled"
+          [tabIndex]="isDirty ? 0 : -1"
+          (click)="save()"
+          pTooltip="Save delivery phone"
+          tooltipPosition="top"
+          aria-label="Save delivery phone"
+        ></button>
+        <button
+          type="button"
+          pButton
+          icon="pi pi-times"
+          class="p-button-sm p-button-secondary p-button-text action-btn"
+          [class.is-hidden]="!isDirty"
+          [disabled]="!isDirty"
+          [tabIndex]="isDirty ? 0 : -1"
+          (click)="reset()"
+          pTooltip="Cancel"
+          tooltipPosition="top"
+          aria-label="Cancel delivery phone edit"
+        ></button>
+      }
+    </div>
+  </div>
+
+  @if (validationError) {
+    <small class="validation-error" role="alert">{{ validationError }}</small>
+  }
+</div>
