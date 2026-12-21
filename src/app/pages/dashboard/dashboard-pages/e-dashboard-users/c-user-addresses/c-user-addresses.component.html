@@ -18,7 +18,9 @@
         <th class="text-center">Address ID</th>
         <th class="text-center">City</th>
         <th class="text-center">Address</th>
+        <th class="text-center">Landmark</th>
         <th class="text-center">Floor</th>
+        <th class="text-center">Location URL</th>
       </tr>
     </ng-template>
 
@@ -27,7 +29,21 @@
         <td class="text-center">{{ address?.id }}</td>
         <td class="text-center">{{ address?.region?.title_en ?? 'N/A' }}</td>
         <td class="text-center">{{ address?.address ?? 'N/A' }}</td>
+        <td class="text-center">{{ address?.landmark ?? 'N/A' }}</td>
         <td class="text-center">{{ address?.floor ?? 'N/A' }}</td>
+        <td class="text-center">
+          @if (address?.location_url) {
+          <a
+            [href]="address.location_url"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-primary hover:underline">
+            View Location
+          </a>
+          } @else {
+          N/A
+          }
+        </td>
       </tr>
     </ng-template>
   </p-table>
