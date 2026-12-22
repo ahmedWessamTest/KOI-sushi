@@ -106,7 +106,7 @@ export class LoyaltyPointsComponent implements OnInit, OnDestroy {
 
   initializeForm(): void {
     this.submitForm = this.fb.group({
-      point_value: [0, [Validators.required, Validators.min(0)]],
+      point_value: [0, [Validators.min(0)]],
       spend_cap: [0, [Validators.required, Validators.min(0)]],
       earn_cap: [0, [Validators.required, Validators.min(0)]],
       spend_percentage: [
@@ -265,7 +265,12 @@ export class LoyaltyPointsComponent implements OnInit, OnDestroy {
 
     // 3. تجهيز الكائن النهائي للإرسال
     const promoCodeData: any = {
-      point_value: Number(formValue.point_value),
+      point_value:
+        formValue.point_value === null ||
+        formValue.point_value === undefined ||
+        formValue.point_value === ''
+          ? null
+          : Number(formValue.point_value),
       spend_cap: Number(formValue.spend_cap),
       earn_cap: Number(formValue.earn_cap),
       spend_percentage: Number(formValue.spend_percentage),
