@@ -78,7 +78,11 @@ export class BVoucherIdComponent implements OnInit, OnDestroy {
 
   // Subjects
   private searchSubject = new Subject<string>();
-  private searchProductsSubject = new Subject<string>();
+  private productsQuery$ = new Subject<{
+    term: string;
+    categoryIds: number[];
+  }>();
+  private productCategoryMap = new Map<number, number>();
   private destroy$ = new Subject<void>();
 
   // Injections
@@ -110,11 +114,11 @@ export class BVoucherIdComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.fetchProducts();
     this.checkEditMode();
     this.loadUsers();
     this.loadCategories();
     this.setupFormListeners();
-    this.fetchProducts();
   }
 
   initializeForm(): void {
@@ -164,18 +168,16 @@ export class BVoucherIdComponent implements OnInit, OnDestroy {
       .get('categories_ids')
       ?.valueChanges.pipe(takeUntil(this.destroy$))
       .subscribe((selectedCatIds: number[]) => {
-        this.SelectedCategoriesIds.set(selectedCatIds);
+        const safeCatIds = selectedCatIds || [];
+        this.SelectedCategoriesIds.set(safeCatIds);
         const currentProductIds = this.submitForm.get('products_ids')
           ?.value as number[];
 
         if (currentProductIds?.length > 0) {
-          const cleanedIds = this.allProducts()
-            .filter(
-              (p) =>
-                selectedCatIds.includes(p.category_id) &&
-                currentProductIds.includes(p.id),
-            )
-            .map((p) => p.id);
+          const cleanedIds = currentProductIds.filter((id) => {
+            const catId = this.productCategoryMap.get(id);
+            return catId !== undefined && safeCatIds.includes(catId);
+          });
 
           if (cleanedIds.length !== currentProductIds.length) {
             this.submitForm
@@ -183,33 +185,48 @@ export class BVoucherIdComponent implements OnInit, OnDestroy {
               ?.setValue(cleanedIds, { emitEvent: false });
           }
         }
-        this.fetchProducts();
+        this.triggerProductsFetch();
       });
   }
 
+  private triggerProductsFetch(): void {
+    this.productsQuery$.next({
+      term: this.searchTerm,
+      categoryIds: [...this.SelectedCategoriesIds()],
+    });
+  }
+
   fetchProducts(): void {
-    this.searchProductsSubject
+    this.productsQuery$
       .pipe(
-        startWith(''),
-        tap(() => this.productsIsLoading.set(true)),
         debounceTime(500),
-        distinctUntilChanged(),
-        switchMap((term) => {
-          if (this.SelectedCategoriesIds().length === 0) {
+        distinctUntilChanged(
+          (prev, curr) =>
+            prev.term === curr.term &&
+            prev.categoryIds.length === curr.categoryIds.length &&
+            prev.categoryIds.every((id, idx) => id === curr.categoryIds[idx]),
+        ),
+        tap(() => this.productsIsLoading.set(true)),
+        switchMap(({ term, categoryIds }) => {
+          if (categoryIds.length === 0) {
             return of({ products: [] }).pipe(
               finalize(() => this.productsIsLoading.set(false)),
             );
           }
           return this._ProductsService
-            .getAllProducts(0, 0, term, this.SelectedCategoriesIds())
+            .getAllProducts(0, 0, term, categoryIds)
             .pipe(finalize(() => this.productsIsLoading.set(false)));
         }),
         takeUntil(this.destroy$),
       )
       .subscribe({
         next: (response: any) => {
+          const products: Product[] = response.products || [];
+          products.forEach((p) => {
+            this.productCategoryMap.set(p.id, p.category_id);
+          });
           // تحديث الـ Signal بالمنتجات الجديدة
-          this.allProducts.set(response.products);
+          this.allProducts.set(products);
         },
         error: (error) => {
           console.error(error);
@@ -229,10 +246,15 @@ export class BVoucherIdComponent implements OnInit, OnDestroy {
 
       const catIds =
         voucher.voucher_categories?.map((item: any) => item.category_id) || [];
-      const prodIds =
-        voucher.voucher_categories?.flatMap((cat: any) =>
-          cat.voucher_category_excludes?.map((ex: any) => ex.product_id),
-        ) || [];
+      const prodIds: number[] = [];
+      voucher.voucher_categories?.forEach((cat: any) => {
+        cat.voucher_category_excludes?.forEach((ex: any) => {
+          if (ex?.product_id != null) {
+            prodIds.push(ex.product_id);
+            this.productCategoryMap.set(ex.product_id, cat.category_id);
+          }
+        });
+      });
 
       this.SelectedCategoriesIds.set(catIds);
 
@@ -246,7 +268,7 @@ export class BVoucherIdComponent implements OnInit, OnDestroy {
         products_ids: prodIds,
       });
 
-      this.fetchProducts();
+      this.triggerProductsFetch();
     }
   }
 
@@ -272,14 +294,13 @@ export class BVoucherIdComponent implements OnInit, OnDestroy {
         : formValue.expiration_date;
 
     // 2. بناء الـ Payload الخاص بالتصنيفات والمنتجات
-    const selectedProds = this.allProducts().filter((p) =>
-      formValue.products_ids.includes(p.id),
-    );
-    const categoriesPayload = formValue.categories_ids.map((catId: number) => ({
+    const selectedProductIds: number[] = formValue.products_ids || [];
+    const selectedCategoryIds: number[] = formValue.categories_ids || [];
+    const categoriesPayload = selectedCategoryIds.map((catId: number) => ({
       category_id: catId,
-      voucher_category_excludes: selectedProds
-        .filter((p) => p.category_id === catId)
-        .map((p) => p.id),
+      voucher_category_excludes: selectedProductIds.filter(
+        (prodId) => this.productCategoryMap.get(prodId) === catId,
+      ),
     }));
 
     // 3. تعبئة FormData بالحقول النصية
@@ -312,6 +333,10 @@ export class BVoucherIdComponent implements OnInit, OnDestroy {
         );
 
         // إرسال مصفوفة المنتجات المستثناة داخل هذا التصنيف
+        // TODO (Back-end): عند حذف كل المنتجات المستثناة لتصنيف معين، FormData لا ترسل المفتاح لأن المصفوفة فارغة.
+        // الـ back-end محتاج يعمل sync/replace كامل لقائمة voucher_category_excludes عند التعديل (يعني لو المفتاح مش مبعوت أو فاضي يمسح المستثناة القديمة)،
+        // أو يستقبل JSON payload يحتوي صراحةً على voucher_category_excludes: [].
+        // نفس الشيء لو تم حذف كل الـ voucher_categories أو users.
         if (
           item.voucher_category_excludes &&
           item.voucher_category_excludes.length > 0
@@ -363,7 +388,7 @@ export class BVoucherIdComponent implements OnInit, OnDestroy {
 
   onProductsSearchChange(event: any) {
     this.searchTerm = event.target.value.trim();
-    this.searchProductsSubject.next(this.searchTerm);
+    this.triggerProductsFetch();
   }
 
   private handleSuccess(msg: string) {
