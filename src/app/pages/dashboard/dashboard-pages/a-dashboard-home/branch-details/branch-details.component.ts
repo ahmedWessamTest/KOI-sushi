@@ -41,13 +41,13 @@ dayjs.extend(customParseFormat);
 })
 export class BranchDetailsComponent implements OnInit {
   private ngxSpinnerService = inject(NgxSpinnerService);
-  private homeService = inject(HomeService);
+  private homeService = inject(HomeService)
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
   activeBranchId: number = 0;
   branchName: string = "";
-
+  isAdmin: boolean = false;
   Statics!: ISuperAdminResponse;
 
   @ViewChildren("dateInputs") dateInputs!: QueryList<ElementRef>;
@@ -75,6 +75,7 @@ export class BranchDetailsComponent implements OnInit {
   };
 
   ngOnInit(): void {
+    this.checkAdmin()
     this.route.paramMap.subscribe((params) => {
       const id = params.get("id");
       if (id) {
@@ -85,7 +86,10 @@ export class BranchDetailsComponent implements OnInit {
       }
     });
   }
-
+  checkAdmin() {
+    if (JSON.parse(localStorage.getItem('user')!).role === 'super-admin')
+      this.isAdmin = true;
+  }
   getDashboardData(filterParams: any = {}): void {
     this.ngxSpinnerService.show("actionsLoader");
     this.homeService
@@ -93,7 +97,7 @@ export class BranchDetailsComponent implements OnInit {
       .pipe(finalize(() => this.ngxSpinnerService.hide("actionsLoader")))
       .subscribe((data) => {
         this.Statics = data;
-        
+
         // Find branch name from the branches array to display it
         if (data.branches) {
           const branch = data.branches.find((b: any) => b.id === this.activeBranchId);
@@ -158,7 +162,7 @@ export class BranchDetailsComponent implements OnInit {
   onDateSelected(event: any) {
     this.selectedRange = event;
   }
-  
+
   goBack() {
     this.router.navigate(['/dashboard']);
   }

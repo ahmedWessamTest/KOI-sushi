@@ -267,11 +267,6 @@ export class DashboardSideBarComponent {
           label: 'Settings',
           items: [
             {
-              label: 'App Version',
-              icon: 'pi pi-fw pi-cog',
-              routerLink: ['/dashboard/settings'],
-            },
-            {
               label: 'Dashboard Settings',
               icon: 'pi pi-fw pi-cog',
             },
