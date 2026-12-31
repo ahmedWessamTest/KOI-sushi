@@ -56,13 +56,24 @@ export function getAvailableOrderStatusOptions(
     return cached;
   }
 
-  const currentIndex = ORDER_STATUS_OPTIONS.findIndex(
+  const baseOptions =
+    currentStatus === 'failed'
+      ? ORDER_STATUS_OPTIONS
+      : ORDER_STATUS_OPTIONS.filter((status) => status.value !== 'failed');
+
+  const currentIndex = baseOptions.findIndex(
     (status) => status.value === currentStatus
   );
   const terminal = isTerminalOrderStatus(currentStatus);
 
-  const options = ORDER_STATUS_OPTIONS.map((status, index) => ({
+  const options = baseOptions.map((status, index) => ({
     ...status,
+    label:
+      status.value === 'canceled'
+        ? currentStatus === 'canceled'
+          ? 'Canceled'
+          : 'Cancel'
+        : status.label,
     disabled: terminal
       ? status.value !== currentStatus
       : index < currentIndex,

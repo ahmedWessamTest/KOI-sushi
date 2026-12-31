@@ -89,7 +89,7 @@ export interface CartDisplayGroup {
 export class COrdersDetailsComponent {
   order!: IOrderById;
   isHaveCombo = false;
-  groupedCombos: GroupedCombo[] = [];
+  // groupedCombos: GroupedCombo[] = [];
   cartDisplayGroups: CartDisplayGroup[] = [];
   totalComboSavings = 0;
   userDetails: User[] = [];
@@ -117,7 +117,7 @@ export class COrdersDetailsComponent {
 
     this.processComboGroups();
     this.processCartDisplay();
-    this.isHaveCombo = this.groupedCombos.length > 0;
+    // this.isHaveCombo = this.groupedCombos.length > 0;
 
     const userPhone = this.order?.order?.user?.phone;
     const addressPhone = this.order?.order?.address?.phone_primary;
@@ -147,7 +147,7 @@ export class COrdersDetailsComponent {
   }
 
   processComboGroups(): void {
-    this.groupedCombos = [];
+    // this.groupedCombos = [];
     if (!this.order?.order?.items) return;
 
     // Map offers from order.offers by combo_group_id or combo_offer_id
@@ -233,7 +233,7 @@ export class COrdersDetailsComponent {
       }
     });
 
-    this.groupedCombos = Array.from(comboMap.values());
+    // this.groupedCombos = Array.from(comboMap.values());
   }
 
   processCartDisplay(): void {
@@ -389,8 +389,6 @@ export class COrdersDetailsComponent {
     const ziDiscount = order.loyalty_points_discount;
     const orderNote = order.note;
 
-    const vat = order.tax; // Extracted from total
-
     if (receiptContent) {
       const printWindow = window.open(
         '',
@@ -399,6 +397,9 @@ export class COrdersDetailsComponent {
       );
 
       const happyValue = this.convertStringToNumber(happy);
+      const promoDiscountValue = this.convertStringToNumber(order.promo_code_discount);
+      const voucherDiscountValue = this.convertStringToNumber(order.voucher_discount);
+      const loyaltyDiscountValue = this.convertStringToNumber(ziDiscount);
 
       // Build the happy hours row only if value is not zero
       const comboSavingsRow =
@@ -411,21 +412,34 @@ export class COrdersDetailsComponent {
 
       const printedReceiptRows = {
         comboRow: comboSavingsRow,
-        happyRow:
-          happyValue !== 0
+        promoRow:
+          promoDiscountValue > 0
             ? `<tr>
-              <td>Happy hours:</td>
-              <td>${happyValue} EGP</td>
+              <td>Discount (Promo Code${order.promo_code?.code ? ` - ${order.promo_code.code}` : ''}):</td>
+              <td style="color: #dc2626; font-weight: bold;">-${promoDiscountValue} EGP</td>
             </tr>`
             : '',
-        ziDiscountRow: ziDiscount
-          ? `
-    <tr>
-      <td>Zi Points:</td>
-      <td>${ziDiscount} EGP</td>
-    </tr>
-  `
-          : '',
+        voucherRow:
+          voucherDiscountValue > 0
+            ? `<tr>
+              <td>Discount (Voucher${order.voucher?.title_en ? ` - ${order.voucher.title_en}` : ''}):</td>
+              <td style="color: #be185d; font-weight: bold;">-${voucherDiscountValue} EGP</td>
+            </tr>`
+            : '',
+        loyaltyRow:
+          loyaltyDiscountValue > 0
+            ? `<tr>
+              <td>Discount (Loyalty Points${order.loyalty_applied_points > 0 ? ` - ${order.loyalty_applied_points} pts` : ''}):</td>
+              <td style="color: #7e22ce; font-weight: bold;">-${loyaltyDiscountValue} EGP</td>
+            </tr>`
+            : '',
+        happyRow:
+          happyValue > 0
+            ? `<tr>
+              <td>Discount (Happy Hours):</td>
+              <td style="color: #1d4ed8; font-weight: bold;">-${happyValue} EGP</td>
+            </tr>`
+            : '',
       };
 
       printWindow?.document.write(`
@@ -465,11 +479,6 @@ export class COrdersDetailsComponent {
             <tr>
               <td>Subtotal:</td>
               <td>${subtotal} EGP</td>
-            </tr>
-            
-            <tr>
-              <td>VAT:</td>
-              <td>${vat}</td>
             </tr>
             <tr>
               <td>Delivery:</td>
@@ -605,8 +614,9 @@ export class COrdersDetailsComponent {
     this.counter = Array.from({ length }, (_, i) => i);
   }
 
-  convertStringToNumber(value: string): number {
-    return Number(value);
+  convertStringToNumber(value: string | number | null | undefined): number {
+    const num = Number(value);
+    return Number.isFinite(num) ? num : 0;
   }
 
   isValidValue(value?: string | null): boolean {
