@@ -22,6 +22,11 @@ import { IAllBranches } from '../../../../../core/Interfaces/j-branches/IAllBran
 import { OrdersService } from '../../../../../core/services/g-orders/orders.service';
 import { LoadingDataBannerComponent } from '../../../../../shared/components/loading-data-banner/loading-data-banner.component';
 import { NoDataFoundBannerComponent } from '../../../../../shared/components/no-data-found-banner/no-data-found-banner.component';
+import {
+  getAvailableOrderStatusOptions,
+  getOrderStatusClass,
+  ORDER_STATUS_STEPS,
+} from '../order-status.constants';
 
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
@@ -49,7 +54,7 @@ export class BOrdersHistoryComponent implements OnInit {
   orders: OrderData[] = [];
   filteredOrders: OrderData[] = [];
   allOrders!: IAllOrders;
-  statusSteps = ['requested', 'preparing', 'out_for_delivery', 'delivered', 'canceled', 'failed'];
+  statusSteps = [...ORDER_STATUS_STEPS];
   searchValue: string = '';
   allBranches!: IAllBranches;
   totalRecords!: number;
@@ -222,42 +227,10 @@ export class BOrdersHistoryComponent implements OnInit {
       ?.title_en;
   }
   getStatusClass(status: string): string {
-    switch (status) {
-      case 'placed':
-        return 'bg-yellow-200 text-yellow-800'; // Light Yellow
-      case 'confirmed':
-        return 'bg-blue-200 text-blue-800'; // Light Blue
-      case 'on the way':
-        return 'bg-orange-200 text-orange-800'; // Light Orange
-      case 'delivered':
-        return 'bg-green-200 text-green-800'; // Light Green
-      case 'failed':
-        return 'bg-red-200 text-red-800'; // Light Green
-      case 'canceled':
-        return 'bg-red-200 text-red-800'; // Light Green
-
-      default:
-        return ''; // Default (no styling)
-    }
+    return getOrderStatusClass(status);
   }
   getAvailableStatusOptions(currentStatus: string) {
-    const statusWithIcons = [
-      { label: 'Placed', value: 'requested', icon: 'pi pi-inbox text-yellow-500' },
-      { label: 'Preparing', value: 'preparing', icon: 'pi pi-check-circle text-blue-500' },
-      { label: 'On The Way', value: 'out_for_delivery', icon: 'pi pi-truck text-orange-500' },
-      { label: 'Delivered', value: 'delivered', icon: 'pi pi-box text-green-500' },
-      { label: 'Canceled', value: 'canceled', icon: 'pi pi-times-circle text-red-500' },
-      { label: 'Failed', value: 'failed', icon: 'pi pi-times-circle text-red-500' },
-    ];
-
-    const currentIndex = statusWithIcons.findIndex(
-      status => status.value === currentStatus
-    );
-
-    return statusWithIcons.map((status, index) => ({
-      ...status,
-      disabled: index < currentIndex,
-    }));
+    return getAvailableOrderStatusOptions(currentStatus);
   }
 
 

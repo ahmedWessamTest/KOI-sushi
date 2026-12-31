@@ -3,13 +3,11 @@
 <div class="flex justify-between items-center flex-wrap mb-4">
   <div class="flex items-center gap-3">
     @if(isAdmin) {
-
     <button (click)="goBack()"
       class="p-button-rounded p-button-text p-button-plain hover:bg-gray-100 p-2 rounded-full transition"
       title="Back to Dashboard">
       <i class="pi pi-arrow-left text-xl"></i>
     </button>
-
     }
     <h2 class="text-3xl font-semibold mb-0 flex items-center mt-0">
       Branch Details: <span class="ml-2 text-blue-600">{{ branchName }}</span>
@@ -29,6 +27,21 @@
       </button>
     </span>
     }
+
+    <!-- Quick Scope Toggle: Today / All Time -->
+    <div class="view-mode-toggle" role="group" aria-label="Branch date scope">
+      <button type="button" (click)="setViewMode('today')" class="view-mode-toggle__btn"
+        [class.view-mode-toggle__btn--active]="activeViewMode === 'today'"
+        [attr.aria-pressed]="activeViewMode === 'today'">
+        <i class="pi pi-clock"></i>
+        Today
+      </button>
+      <button type="button" (click)="setViewMode('all')" class="view-mode-toggle__btn"
+        [class.view-mode-toggle__btn--active]="activeViewMode === 'all'" [attr.aria-pressed]="activeViewMode === 'all'">
+        <i class="pi pi-globe"></i>
+        All Time
+      </button>
+    </div>
 
     <!-- Filter Button -->
     <button (click)="toggleDropdown()"

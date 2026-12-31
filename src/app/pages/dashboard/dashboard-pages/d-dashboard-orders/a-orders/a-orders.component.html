@@ -108,15 +108,20 @@
           <td [ngClass]="getStatusClass(order?.status)">
             <div class="mt-3">
               <p-dropdown [filter]="true" [options]="getAvailableStatusOptions(order?.status)"
-                [(ngModel)]="order.status" (onChange)="updateOrderStatus(order, true)" placeholder="Update Status"
+                [(ngModel)]="order.status" (onChange)="onStatusChange(order, $event)"
+                [disabled]="isTerminalStatus(order?.status)" placeholder="Update Status"
                 optionLabel="label" [autoZIndex]="true" [appendTo]="'body'" optionValue="value">
                 <ng-template pTemplate="selectedItem" let-selected>
-                  <i [class]="selected?.icon" class="mr-2"></i>
-                  {{ selected?.label }}
+                  <div class="flex items-center">
+                    <i [class]="selected?.icon" class="mr-2"></i>
+                    <span>{{ selected?.label ?? 'N/A' }}</span>
+                  </div>
                 </ng-template>
                 <ng-template pTemplate="item" let-option>
-                  <i [class]="option?.icon" class="mr-2"></i>
-                  {{ option?.label }}
+                  <div class="flex items-center">
+                    <i [class]="option?.icon" class="mr-2"></i>
+                    <span>{{ option?.label ?? 'N/A' }}</span>
+                  </div>
                 </ng-template>
               </p-dropdown>
             </div>
@@ -126,7 +131,8 @@
               [(deliveryPhone)]="order.delivery_phone"></app-delivery-phone-input>
           </td>
           <td>
-            <p-button icon="pi pi-times" (onClick)="cancelOrder(order)" class="p-button-text"></p-button>
+            <p-button icon="pi pi-times" (onClick)="cancelOrder(order)" class="p-button-text"
+              [disabled]="isTerminalStatus(order?.status)"></p-button>
           </td>
         </tr>
 

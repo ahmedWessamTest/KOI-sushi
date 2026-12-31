@@ -24,6 +24,12 @@ import { OrdersService } from '../../../../../core/services/g-orders/orders.serv
 import { LoadingDataBannerComponent } from '../../../../../shared/components/loading-data-banner/loading-data-banner.component';
 import { NoDataFoundBannerComponent } from '../../../../../shared/components/no-data-found-banner/no-data-found-banner.component';
 import { DeliveryPhoneInputComponent } from '../components/delivery-phone-input/delivery-phone-input.component';
+import {
+  getAvailableOrderStatusOptions,
+  getOrderStatusClass,
+  isTerminalOrderStatus,
+  ORDER_STATUS_STEPS,
+} from '../order-status.constants';
 
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
@@ -53,7 +59,8 @@ export class AOrdersComponent implements OnInit {
   orders: OrderData[] = [];
   filteredOrders: OrderData[] = [];
   allOrders!: IAllOrders;
-  statusSteps = ['requested', 'preparing', 'out_for_delivery', 'delivered'];
+  statusSteps = [...ORDER_STATUS_STEPS];
+  private previousStatuses = new Map<number, string>();
   searchValue: string = '';
   allBranches!: IAllBranches;
   totalRecords!: number;
@@ -122,6 +129,10 @@ export class AOrdersComponent implements OnInit {
 
 
         this.orders = [...this.filteredOrders];
+        this.previousStatuses.clear();
+        this.orders.forEach((order) => {
+          this.previousStatuses.set(order.id, order.status);
+        });
 
         this.totalRecords = this.allOrders.orders.total;
       },
@@ -185,12 +196,39 @@ export class AOrdersComponent implements OnInit {
     }
   }
 
-  updateOrderStatus(order: OrderData, isStatus: boolean) {
-    const previousStatus = order.status; // 🔴 احفظ الحالة القديمة
+  onStatusChange(order: OrderData, event: any) {
+    const newStatus = event.value;
+    const previousStatus = this.previousStatuses.get(order.id) ?? order.status;
+
+    if (newStatus === 'canceled' && this.isNonCashPayment(order.payment_method)) {
+      const methodLabel = this.getPaymentMethodLabel(order.payment_method);
+      this.confirmationService.confirm({
+        message: `This order was paid via "${methodLabel}". Are you sure you want to cancel this order?`,
+        header: 'Warning: Online / Card Payment',
+        icon: 'pi pi-exclamation-triangle text-amber-500',
+        acceptLabel: 'Yes, Cancel Order',
+        rejectLabel: 'No, Keep Order',
+        acceptButtonStyleClass: 'p-button-danger',
+        rejectButtonStyleClass: 'p-button-secondary p-button-text',
+        accept: () => {
+          this.updateOrderStatus(order, true, previousStatus);
+        },
+        reject: () => {
+          order.status = previousStatus;
+        },
+      });
+    } else {
+      this.updateOrderStatus(order, true, previousStatus);
+    }
+  }
+
+  updateOrderStatus(order: OrderData, isStatus: boolean, rollbackStatus?: string) {
+    const previousStatus =
+      rollbackStatus ?? this.previousStatuses.get(order.id) ?? order.status;
 
     this.messageService.clear('orderStatusMessage');
 
-    // Optimistic UI for Cancel: Remove immediately without loading
+    // Optimistic UI for Cancel via action button: Remove immediately without loading
     if (!isStatus) {
       this.removeOrder(order.id);
     } else {
@@ -215,11 +253,15 @@ export class AOrdersComponent implements OnInit {
           const newStatus = response.order?.status || previousStatus;
 
           if (isStatus) {
-            if (newStatus === 'delivered') {
+            if (newStatus === 'delivered' || newStatus === 'canceled') {
+              this.previousStatuses.delete(order.id);
               this.removeOrder(order.id);
             } else {
               order.status = newStatus;
+              this.previousStatuses.set(order.id, newStatus);
             }
+          } else {
+            this.previousStatuses.delete(order.id);
           }
 
           this.messageService.add({
@@ -234,6 +276,7 @@ export class AOrdersComponent implements OnInit {
           // 🔁 rollback
           if (isStatus) {
             order.status = previousStatus;
+            this.previousStatuses.set(order.id, previousStatus);
             timer(200).subscribe(() =>
               this.ngxSpinnerService.hide('actionsLoader')
             );
@@ -266,35 +309,13 @@ export class AOrdersComponent implements OnInit {
       ?.title_en;
   }
   getStatusClass(status: string): string {
-    switch (status) {
-      case 'requested':
-        return 'bg-yellow-200 text-yellow-800'; // Light Yellow
-      case 'preparing':
-        return 'bg-blue-200 text-blue-800'; // Light Blue
-      case 'out_for_delivery':
-        return 'bg-orange-200 text-orange-800'; // Light Orange
-      case 'delivered':
-        return 'bg-green-200 text-green-800'; // Light Green
-      default:
-        return ''; // Default (no styling)
-    }
+    return getOrderStatusClass(status);
   }
   getAvailableStatusOptions(currentStatus: string) {
-    const statusWithIcons = [
-      { label: 'Placed', value: 'requested', icon: 'pi pi-inbox text-yellow-500' },
-      { label: 'Preparing', value: 'preparing', icon: 'pi pi-check-circle text-blue-500' },
-      { label: 'On The Way', value: 'out_for_delivery', icon: 'pi pi-truck text-orange-500' },
-      { label: 'Delivered', value: 'delivered', icon: 'pi pi-box text-green-500' },
-    ];
-
-    const currentIndex = statusWithIcons.findIndex(
-      status => status.value === currentStatus
-    );
-
-    return statusWithIcons.map((status, index) => ({
-      ...status,
-      disabled: index < currentIndex,
-    }));
+    return getAvailableOrderStatusOptions(currentStatus);
+  }
+  isTerminalStatus(status?: string): boolean {
+    return isTerminalOrderStatus(status);
   }
 
 

@@ -66,17 +66,22 @@
             <div class="mt-3">
               <p-dropdown [filter]="true" [options]="getAvailableStatusOptions(order.order.status)"
                 [(ngModel)]="order.order.status" (onChange)="onStatusChange(order.order, $event)"
+                [disabled]="isTerminalStatus(order.order.status)"
                 placeholder="Update Status" optionLabel="label" optionValue="value">
-                <!-- ✅ Selected item template (fixes missing icon when selecting) -->
+                <!-- ✅ Selected item template -->
                 <ng-template pTemplate="selectedItem" let-selected>
-                  <i [class]="selected.icon" class="mr-2"></i>
-                  {{ selected?.label ?? 'N/A' }}
+                  <div class="flex items-center">
+                    <i [class]="selected?.icon" class="mr-2"></i>
+                    <span>{{ selected?.label ?? 'N/A' }}</span>
+                  </div>
                 </ng-template>
 
-                <!-- ✅ Dropdown item template (fixes missing icon inside dropdown list) -->
+                <!-- ✅ Dropdown item template -->
                 <ng-template pTemplate="item" let-option>
-                  <i [class]="option?.icon" class="mr-2"></i>
-                  {{ option?.label ?? 'N/A' }}
+                  <div class="flex items-center">
+                    <i [class]="option?.icon" class="mr-2"></i>
+                    <span>{{ option?.label ?? 'N/A' }}</span>
+                  </div>
                 </ng-template>
               </p-dropdown>
             </div>

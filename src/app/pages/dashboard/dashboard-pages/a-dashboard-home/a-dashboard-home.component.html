@@ -21,6 +21,24 @@
     </span>
     }
 
+    <!-- Quick Scope Toggle: Today / All Time -->
+    <div class="view-mode-toggle" role="group" aria-label="Dashboard date scope">
+      <button type="button" (click)="setViewMode('today')"
+        class="view-mode-toggle__btn"
+        [class.view-mode-toggle__btn--active]="activeViewMode === 'today'"
+        [attr.aria-pressed]="activeViewMode === 'today'">
+        <i class="pi pi-clock"></i>
+        Today
+      </button>
+      <button type="button" (click)="setViewMode('all')"
+        class="view-mode-toggle__btn"
+        [class.view-mode-toggle__btn--active]="activeViewMode === 'all'"
+        [attr.aria-pressed]="activeViewMode === 'all'">
+        <i class="pi pi-globe"></i>
+        All Time
+      </button>
+    </div>
+
     <!-- Filter Button -->
     <button (click)="toggleDropdown()"
       class="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md shadow-md hover:bg-blue-700 transition">

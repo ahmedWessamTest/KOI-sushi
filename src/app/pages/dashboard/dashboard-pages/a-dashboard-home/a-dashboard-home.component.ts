@@ -63,22 +63,26 @@ export class ADashboardHomeComponent {
 
   }
 
-  getDashboardData(filterParams: any = {}): void {
+  getDashboardData(firstDate?: string, secondDate?: string): void {
+    const today = dayjs().format("YYYY-MM-DD");
+    const start = firstDate ?? today;
+    const end = secondDate ?? today;
     this.homeService
-      .getHomeStatics(filterParams)
+      .getHomeStatics(start, end)
       .pipe(finalize(() => { }))
       .subscribe((data) => {
         this.Statics = data;
-        this.allBranches = data.branches
+        this.allBranches = data.branches;
       });
   }
 
   isDropdownOpen = false;
   isDateFiltered = false;
   activeDateRangeLabel = "";
+  activeViewMode: "today" | "all" | "custom" = "today";
 
   selectedRange: any = {
-    startDate: dayjs().subtract(7, "day"),
+    startDate: dayjs(),
     endDate: dayjs(),
   };
 
@@ -120,22 +124,48 @@ export class ADashboardHomeComponent {
       .subscribe((data) => {
         this.Statics = data;
         this.isDateFiltered = true;
+        this.activeViewMode = "custom";
         this.activeDateRangeLabel = this.formatDateRangeLabel(firstDate, secondDate);
+      });
+  }
+
+  setViewMode(mode: "today" | "all") {
+    if (mode === "today") {
+      if (this.activeViewMode === "today") return;
+      this.resetFilter();
+      return;
+    }
+
+    if (this.activeViewMode === "all") return;
+    this.isDropdownOpen = false;
+    this.isDateFiltered = false;
+    this.activeViewMode = "all";
+    this.activeDateRangeLabel = "";
+    this.ngxSpinnerService.show("actionsLoader");
+
+    this.homeService
+      .getHomeStatics()
+      .pipe(finalize(() => this.ngxSpinnerService.hide("actionsLoader")))
+      .subscribe((data) => {
+        this.Statics = data;
+        this.allBranches = data.branches;
       });
   }
 
   resetFilter() {
     this.isDropdownOpen = false;
     this.isDateFiltered = false;
+    this.activeViewMode = "today";
     this.activeDateRangeLabel = "";
     this.selectedRange = {
-      startDate: dayjs().subtract(7, "day"),
+      startDate: dayjs(),
       endDate: dayjs(),
     };
     this.ngxSpinnerService.show("actionsLoader");
 
+    const today = dayjs().format("YYYY-MM-DD");
     this.homeService
-      .getHomeStatics()
+      .getHomeStatics(today, today)
       .pipe(finalize(() => this.ngxSpinnerService.hide("actionsLoader")))
       .subscribe((data) => {
         this.Statics = data;

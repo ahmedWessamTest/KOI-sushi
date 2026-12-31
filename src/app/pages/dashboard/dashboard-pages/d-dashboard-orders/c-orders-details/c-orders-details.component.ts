@@ -28,6 +28,12 @@ import { OrdersService } from '../../../../../core/services/g-orders/orders.serv
 import { LoadingDataBannerComponent } from '../../../../../shared/components/loading-data-banner/loading-data-banner.component';
 import { User } from './../../../../../core/Interfaces/g-orders/IAllOrders';
 import { DeliveryPhoneInputComponent } from '../components/delivery-phone-input/delivery-phone-input.component';
+import {
+  getAvailableOrderStatusOptions,
+  getOrderStatusClass,
+  isTerminalOrderStatus,
+  ORDER_STATUS_STEPS,
+} from '../order-status.constants';
 
 export interface GroupedComboItem {
   product_name: string;
@@ -500,71 +506,18 @@ export class COrdersDetailsComponent {
     }
   }
 
-  statusSteps = [
-    'requested',
-    'preparing',
-    'out_for_delivery',
-    'delivered',
-    'canceled',
-  ];
+  statusSteps = [...ORDER_STATUS_STEPS];
   private ordersService = inject(OrdersService);
   messageService = inject(MessageService);
   private ngxSpinnerService = inject(NgxSpinnerService);
   getStatusClass(status: string): string {
-    switch (status) {
-      case 'requested':
-        return 'bg-yellow-200 text-yellow-800'; // Light Yellow
-      case 'preparing':
-        return 'bg-blue-200 text-blue-800'; // Light Blue
-      case 'out_for_delivery':
-        return 'bg-orange-200 text-orange-800'; // Light Orange
-      case 'delivered':
-        return 'bg-green-200 text-green-800'; // Light Green
-      case 'canceled':
-        return 'bg-red-200 text-green-800'; // Light Green
-      case 'failed':
-        return 'bg-red-200 text-green-800'; // Light Green
-      default:
-        return ''; // Default (no styling)
-    }
+    return getOrderStatusClass(status);
   }
   getAvailableStatusOptions(currentStatus: string) {
-    const statusWithIcons = [
-      {
-        label: 'Placed',
-        value: 'requested',
-        icon: 'pi pi-inbox text-yellow-500',
-      },
-      {
-        label: 'Preparing',
-        value: 'preparing',
-        icon: 'pi pi-check-circle text-blue-500',
-      },
-      {
-        label: 'Out For Delivery',
-        value: 'out_for_delivery',
-        icon: 'pi pi-truck text-orange-500',
-      },
-      {
-        label: 'Delivered',
-        value: 'delivered',
-        icon: 'pi pi-box text-green-500',
-      },
-      {
-        label: 'Cancele',
-        value: 'canceled',
-        icon: 'pi pi-times text-red-500',
-      },
-    ];
-
-    const currentIndex = statusWithIcons.findIndex(
-      (status) => status.value === currentStatus,
-    );
-
-    return statusWithIcons.map((status, index) => ({
-      ...status,
-      disabled: index < currentIndex,
-    }));
+    return getAvailableOrderStatusOptions(currentStatus);
+  }
+  isTerminalStatus(status?: string): boolean {
+    return isTerminalOrderStatus(status);
   }
 
   isNonCashPayment(method?: string): boolean {

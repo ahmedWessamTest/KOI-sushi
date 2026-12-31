@@ -1,6 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
-import { Component } from "@angular/core";
+import { ChangeDetectorRef, Component } from "@angular/core";
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from "@angular/forms";
 import { Router } from "@angular/router";
 import { NgxSpinnerModule } from "ngx-spinner";
@@ -9,6 +9,7 @@ import { ButtonModule } from "primeng/button";
 import { CheckboxModule } from "primeng/checkbox";
 import { InputTextModule } from "primeng/inputtext";
 import { PasswordModule } from "primeng/password";
+import { finalize } from "rxjs";
 import { DashboardFooterComponent } from "../../../pages/dashboard/dashboard-footer/dashboard-footer.component";
 import { AuthService } from "../../services/auth.service";
 
@@ -33,14 +34,15 @@ export class LoginComponent {
   userData: FormGroup;
 
   isErrorMessage: boolean = false;
+  errorMessage: string = "wrong username or password !";
 
   isLoading: boolean = false;
 
   constructor(
-
     private authService: AuthService,
     private _Router: Router,
-    private _ToastrService: ToastrService
+    private _ToastrService: ToastrService,
+    private _cdr: ChangeDetectorRef
   ) {
     this.userData = new FormGroup({
       email: new FormControl("", [Validators.required]),
@@ -57,32 +59,45 @@ export class LoginComponent {
       this.userData.controls["rememberMe"].setValue(true);
       this.userData.updateValueAndValidity();
     }
-
   }
 
   onSignInFormSubmitClick() {
     this.isErrorMessage = false;
+
+    if (this.userData.invalid || this.isLoading) {
+      this.userData.markAllAsTouched();
+      return;
+    }
+
     this.isLoading = true;
-    if (this.userData.valid) {
-      const { email, password, rememberMe } = this.userData.value;
+    const { email, password, rememberMe } = this.userData.value;
 
-      // Handle "Remember Me" functionality
-      if (rememberMe) {
-        localStorage.setItem("savedEmail", email);
-      } else {
-        localStorage.removeItem("savedEmail");
-      }
+    // Handle "Remember Me" functionality
+    if (rememberMe) {
+      localStorage.setItem("savedEmail", email);
+    } else {
+      localStorage.removeItem("savedEmail");
+    }
 
-      let userData = {
-        email: email,
-        password: password,
-      };
+    const userData = {
+      email: email,
+      password: password,
+    };
 
-      this.authService.login(userData).subscribe({
-        next: (response: any) => {
+    this.authService
+      .login(userData)
+      .pipe(
+        finalize(() => {
           this.isLoading = false;
+          this._cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: (response: any) => {
           if (response.en_error) {
+            this.errorMessage = response.en_error;
             this.isErrorMessage = true;
+            this._ToastrService.error(this.errorMessage, "Login Failed");
             return;
           }
           if (response.admin) {
@@ -93,10 +108,22 @@ export class LoginComponent {
         },
         error: (error: HttpErrorResponse) => {
           console.error(error);
-          this.isLoading = false;
+          if (error.status === 401) {
+            this.errorMessage =
+              error.error?.en_error ||
+              error.error?.message ||
+              error.error?.error ||
+              "Invalid username or password.";
+          } else {
+            this.errorMessage =
+              error.error?.en_error ||
+              error.error?.message ||
+              "Something went wrong. Please try again.";
+          }
           this.isErrorMessage = true;
+          this._ToastrService.error(this.errorMessage, "Login Failed");
+          this._cdr.detectChanges();
         },
       });
-    }
   }
 }

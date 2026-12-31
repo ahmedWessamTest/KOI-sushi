@@ -81,14 +81,15 @@
                   <button
                     pButton
                     pRipple
+                    type="submit"
                     [icon]="isLoading ? 'pi pi-spin pi-spinner' : ''"
                     [iconPos]="'right'"
                     label="Login"
-                    class="w-full !mx-auto block p-3 py-3 text-xl text-white rounded-md disabled:bg-main-300 !bg-main-500"
+                    class="w-full !mx-auto block p-3 py-3 text-xl text-white rounded-md !bg-main-500 disabled:!bg-main-300 disabled:opacity-60 disabled:cursor-not-allowed"
                     [disabled]="userData.invalid || isLoading"></button>
                   @if (isErrorMessage) {
                   <div class="text-red-500 my-2 text-center absolute top-full left-0 right-0">
-                    <p>wrong username or password !</p>
+                    <p>{{ errorMessage }}</p>
                   </div>
                   }
                 </div>

@@ -109,12 +109,16 @@
                 [(ngModel)]="order.status" (onChange)="updateOrderStatus(order, true)" placeholder="Update Status"
                 optionLabel="label" [autoZIndex]="true" [appendTo]="'body'" optionValue="value" [disabled]="true">
                 <ng-template pTemplate="selectedItem" let-selected>
-                  <i [class]="selected?.icon" class="mr-2"></i>
-                  {{ selected?.label }}
+                  <div class="flex items-center">
+                    <i [class]="selected?.icon" class="mr-2"></i>
+                    <span>{{ selected?.label ?? 'N/A' }}</span>
+                  </div>
                 </ng-template>
                 <ng-template pTemplate="item" let-option>
-                  <i [class]="option?.icon" class="mr-2"></i>
-                  {{ option?.label }}
+                  <div class="flex items-center">
+                    <i [class]="option?.icon" class="mr-2"></i>
+                    <span>{{ option?.label ?? 'N/A' }}</span>
+                  </div>
                 </ng-template>
               </p-dropdown>
             </div>

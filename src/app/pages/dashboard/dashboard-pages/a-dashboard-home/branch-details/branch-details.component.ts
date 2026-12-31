@@ -55,9 +55,10 @@ export class BranchDetailsComponent implements OnInit {
   isDropdownOpen = false;
   isDateFiltered = false;
   activeDateRangeLabel = "";
+  activeViewMode: "today" | "all" | "custom" = "today";
 
   selectedRange: any = {
-    startDate: dayjs().subtract(7, "day"),
+    startDate: dayjs(),
     endDate: dayjs(),
   };
 
@@ -91,9 +92,12 @@ export class BranchDetailsComponent implements OnInit {
       this.isAdmin = true;
   }
   getDashboardData(filterParams: any = {}): void {
+    const today = dayjs().format("YYYY-MM-DD");
+    const start = filterParams.start ?? today;
+    const end = filterParams.end ?? today;
     this.ngxSpinnerService.show("actionsLoader");
     this.homeService
-      .getHomeStatics(filterParams.start, filterParams.end, "", this.activeBranchId)
+      .getHomeStatics(start, end, "", this.activeBranchId)
       .pipe(finalize(() => this.ngxSpinnerService.hide("actionsLoader")))
       .subscribe((data) => {
         this.Statics = data;
@@ -130,16 +134,46 @@ export class BranchDetailsComponent implements OnInit {
       .subscribe((data) => {
         this.Statics = data;
         this.isDateFiltered = true;
+        this.activeViewMode = "custom";
         this.activeDateRangeLabel = this.formatDateRangeLabel(firstDate, secondDate);
+      });
+  }
+
+  setViewMode(mode: "today" | "all") {
+    if (mode === "today") {
+      if (this.activeViewMode === "today") return;
+      this.resetFilter();
+      return;
+    }
+
+    if (this.activeViewMode === "all") return;
+    this.isDropdownOpen = false;
+    this.isDateFiltered = false;
+    this.activeViewMode = "all";
+    this.activeDateRangeLabel = "";
+    this.ngxSpinnerService.show("actionsLoader");
+
+    this.homeService
+      .getHomeStatics(undefined, undefined, "", this.activeBranchId)
+      .pipe(finalize(() => this.ngxSpinnerService.hide("actionsLoader")))
+      .subscribe((data) => {
+        this.Statics = data;
+        if (data.branches) {
+          const branch = data.branches.find((b: any) => b.id === this.activeBranchId);
+          if (branch) {
+            this.branchName = branch.title_en;
+          }
+        }
       });
   }
 
   resetFilter() {
     this.isDropdownOpen = false;
     this.isDateFiltered = false;
+    this.activeViewMode = "today";
     this.activeDateRangeLabel = "";
     this.selectedRange = {
-      startDate: dayjs().subtract(7, "day"),
+      startDate: dayjs(),
       endDate: dayjs(),
     };
     this.getDashboardData();
